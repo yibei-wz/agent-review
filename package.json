@@ -1,0 +1,101 @@
+{
+  "name": "agent-review",
+  "version": "0.1.0",
+  "description": "Local-first, auditable code review system for coding agents.",
+  "private": false,
+  "type": "module",
+  "bin": {
+    "agent-review": "./dist/cli/program.js"
+  },
+  "files": [
+    "dist/adapters",
+    "dist/application",
+    "dist/cli",
+    "dist/composition-root.d.ts",
+    "dist/composition-root.js",
+    "dist/composition-root.js.map",
+    "dist/domain",
+    "dist/index.d.ts",
+    "dist/index.js",
+    "dist/index.js.map",
+    "dist/mcp",
+    "dist/protocol",
+    "dist/report",
+    "packs",
+    "schemas",
+    "README.md",
+    "README_EN.md",
+    "examples",
+    "docs/architecture.md",
+    "docs/quick-start.md",
+    "docs/review-workflow.md",
+    "docs/mechanical-check-packs.md",
+    "docs/protocol.md",
+    "docs/security.md",
+    "docs/java-control-plane-evolution.md",
+    "docs/provider-contract.md",
+    "integrations/codex/README.md",
+    ".agents/skills/review-current-changes/SKILL.md",
+    ".codex/agents/product-architecture-reviewer.toml",
+    ".codex/agents/product-correctness-reviewer.toml",
+    ".codex/agents/product-security-reviewer.toml",
+    ".codex/agents/product-test-reviewer.toml"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yibei-wz/agent-review.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yibei-wz/agent-review/issues"
+  },
+  "homepage": "https://github.com/yibei-wz/agent-review#readme",
+  "keywords": [
+    "agent",
+    "ai-agents",
+    "code-review",
+    "coding-agent",
+    "developer-tools",
+    "mcp",
+    "static-analysis",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . && node scripts/forbid-unsafe-patterns.mjs",
+    "typecheck": "tsc --noEmit",
+    "arch": "depcruise src --config dependency-cruiser.cjs",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:contract": "vitest run tests/contract",
+    "schemas": "node --import tsx scripts/export-schemas.ts",
+    "build": "pnpm schemas && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm arch && pnpm test && pnpm test:contract && pnpm build"
+  },
+  "packageManager": "pnpm@10.34.5+sha512.a4ee05f2f73658255bd6a89859c065a45c28a57daefae2c893a168ee2b73168c37b91e83e57ea67654ad03f03031746430e8bce38e362e042605fb8abc80192e",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@xmldom/xmldom": "0.9.10",
+    "commander": "^15.0.0",
+    "execa": "^10.0.0",
+    "minimatch": "^10.2.5",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "dependency-cruiser": "^18.1.0",
+    "eslint": "^10.7.0",
+    "prettier": "^3.9.6",
+    "smol-toml": "1.7.0",
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.65.0",
+    "vitest": "^4.1.10"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "readOnly": true,
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "scope": {
+      "readOnly": true,
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "working-tree" }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "kind": { "type": "string", "const": "staged" } },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "branch" },
+            "baseRef": { "type": "string", "minLength": 1, "pattern": "\\S" }
+          },
+          "required": ["kind", "baseRef"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "commit" },
+            "commit": { "type": "string", "minLength": 1, "pattern": "\\S" }
+          },
+          "required": ["kind", "commit"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "baseCommit": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "headCommit": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "workingTreeFingerprint": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "files": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "added",
+              "modified",
+              "deleted",
+              "renamed",
+              "copied",
+              "type-changed",
+              "unmerged",
+              "untracked"
+            ]
+          },
+          "oldPath": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+          },
+          "binary": { "type": "boolean" },
+          "patch": { "type": "string" },
+          "patchTruncated": { "type": "boolean" }
+        },
+        "required": ["path", "status", "binary", "patchTruncated"],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "code": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "message": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "details": {
+            "readOnly": true,
+            "type": "object",
+            "propertyNames": { "type": "string" },
+            "additionalProperties": { "type": "string" }
+          }
+        },
+        "required": ["code", "message"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "scope",
+    "workingTreeFingerprint",
+    "files",
+    "warnings"
+  ],
+  "additionalProperties": false,
+  "$id": "https://agent-review.dev/schemas/change-set/v1"
+}

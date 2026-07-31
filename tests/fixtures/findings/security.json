@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "findingId": "java-payment-replay-key",
+  "reviewId": "fixture-review-id",
+  "role": "security",
+  "severity": "HIGH",
+  "category": "payment-integrity",
+  "title": "Retry discards the trusted idempotency boundary",
+  "claim": "A transient gateway failure causes OrderService to create a second payment identity that is not bound to the caller-provided idempotency key.",
+  "locations": [
+    {
+      "path": "src/main/java/example/orders/OrderService.java",
+      "line": 14,
+      "endLine": 17
+    }
+  ],
+  "affectedPaths": ["src/main/java/example/orders/PaymentGateway.java"],
+  "policyIds": ["PAYMENT-IDEMPOTENCY"],
+  "proposedEvidence": [
+    {
+      "type": "CODE_PATH",
+      "description": "Trace the retry from OrderService to PaymentGateway.",
+      "policyId": "PAYMENT-IDEMPOTENCY",
+      "location": {
+        "path": "src/main/java/example/orders/OrderService.java",
+        "line": 14
+      }
+    }
+  ],
+  "confidence": 0.94,
+  "status": "PROPOSED"
+}

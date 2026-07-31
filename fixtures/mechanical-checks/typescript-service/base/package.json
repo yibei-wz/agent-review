@@ -1,0 +1,10 @@
+{
+  "name": "mechanical-typescript-service",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "node -e \"process.exit(1)\"",
+    "test": "node --test tests/example.test.ts",
+    "typecheck": "node -e \"const fs = require('node:fs'); process.exit(fs.readFileSync('src/example.ts', 'utf8').includes('TYPE_ERROR') ? 1 : 0)\""
+  }
+}

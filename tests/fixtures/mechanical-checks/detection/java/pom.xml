@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.agentreview</groupId>
+  <artifactId>java-detection-fixture</artifactId>
+  <version>1.0.0</version>
+  <build>
+    <plugins>
+      <plugin><artifactId>maven-pmd-plugin</artifactId></plugin>
+      <plugin><artifactId>spotbugs-maven-plugin</artifactId></plugin>
+    </plugins>
+  </build>
+  <dependencies>
+    <dependency><artifactId>archunit-junit5</artifactId></dependency>
+  </dependencies>
+</project>

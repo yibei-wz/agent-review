@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "readOnly": true,
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "rules": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "title": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "categories": {
+            "readOnly": true,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["correctness", "security", "architecture", "test"]
+            }
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+          },
+          "appliesTo": {
+            "readOnly": true,
+            "type": "object",
+            "properties": {
+              "globs": {
+                "readOnly": true,
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                }
+              }
+            },
+            "required": ["globs"],
+            "additionalProperties": false
+          },
+          "invariant": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "safePath": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "requiredEvidence": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CODE_PATH",
+                "POLICY",
+                "COMMAND",
+                "TEST",
+                "STATIC_ANALYSIS",
+                "HUMAN"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "categories",
+          "severity",
+          "appliesTo",
+          "invariant",
+          "safePath",
+          "requiredEvidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "rules"],
+  "additionalProperties": false,
+  "$id": "https://agent-review.dev/schemas/policy/v1"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "findingId": "java-payment-retry-idempotency",
+  "reviewId": "fixture-review-id",
+  "role": "correctness",
+  "severity": "HIGH",
+  "category": "idempotency",
+  "title": "Payment retry can create a duplicate charge",
+  "claim": "OrderService retries PaymentGateway with a new random key instead of reusing the caller-provided idempotency key.",
+  "locations": [
+    {
+      "path": "src/main/java/example/orders/OrderService.java",
+      "line": 12,
+      "endLine": 18
+    }
+  ],
+  "affectedPaths": [
+    "src/main/java/example/orders/OrderController.java",
+    "src/main/java/example/orders/PaymentGateway.java"
+  ],
+  "policyIds": ["PAYMENT-IDEMPOTENCY"],
+  "proposedEvidence": [
+    {
+      "type": "TEST",
+      "description": "Run the deterministic payment idempotency check.",
+      "commandId": "payment-idempotency-test",
+      "policyId": "PAYMENT-IDEMPOTENCY",
+      "location": {
+        "path": "src/test/java/example/orders/OrderServiceTest.java",
+        "line": 6
+      }
+    }
+  ],
+  "confidence": 0.99,
+  "status": "PROPOSED"
+}

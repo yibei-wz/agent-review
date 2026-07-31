@@ -1,0 +1,20 @@
+schemaVersion: "1.0"
+packId: generic-core
+displayName: Generic core checks
+packVersion: "1"
+languages: [generic]
+checks:
+  - checkId: shared-lint
+    displayName: Shared lint
+    description: Run the trusted generic lint command.
+    capability: source-style
+    language: generic
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*"]
+    commandId: trusted-lint
+    mode: advisory
+    required: false
+    roles: [correctness, architecture]
+    parser:
+      id: generic-exit-code

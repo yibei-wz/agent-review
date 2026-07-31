@@ -1,0 +1,21 @@
+schemaVersion: "1.0"
+packId: team-core
+displayName: Team core checks
+packVersion: "7"
+languages: [generic]
+checks:
+  - checkId: shared-lint
+    displayName: Team shared lint
+    description: Run the trusted team lint command.
+    capability: source-style
+    language: generic
+    applicability:
+      scope: changed-files
+      globs: ["packages/**/*.ts"]
+      requiresFiles: ["team-lint.yaml"]
+    commandId: trusted-team-lint
+    mode: advisory
+    required: false
+    roles: [test]
+    parser:
+      id: generic-exit-code

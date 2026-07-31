@@ -1,0 +1,122 @@
+cases:
+  - label: unknown field
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-unknown-field
+          command: node
+          args: [--version]
+          timeoutSeconds: 30
+          shell: false
+  - label: NUL argument
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-nul
+          command: node
+          args: ["bad\0argument"]
+          timeoutSeconds: 30
+  - label: invalid timeout
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-timeout
+          command: node
+          args: [--version]
+          timeoutSeconds: 0
+  - label: install operation
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-install
+          command: pnpm
+          args: [install]
+          timeoutSeconds: 30
+  - label: package manager install alias
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-install-alias
+          command: npm
+          args: [i, some-package]
+          timeoutSeconds: 30
+  - label: package manager executable proxy
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-package-exec
+          command: npm
+          args: [exec, some-tool]
+          timeoutSeconds: 30
+  - label: embedded remote URL
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-embedded-remote
+          command: git
+          args: ["--repository=https://example.invalid/repository", status]
+          timeoutSeconds: 30
+  - label: scp-style remote
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-scp-remote
+          command: git
+          args: [clone, "git@example.invalid:team/repository.git"]
+          timeoutSeconds: 30
+  - label: Windows shell executable
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-windows-shell
+          command: cmd.exe
+          args: [/c, echo, unsafe]
+          timeoutSeconds: 30
+  - label: environment shell proxy
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-environment-proxy
+          command: env
+          args: [sh, -c, echo unsafe]
+          timeoutSeconds: 30
+  - label: remote shell executable
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-remote-shell
+          command: ssh
+          args: [example.invalid]
+          timeoutSeconds: 30
+  - label: Git remote update
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-git-pull
+          command: git
+          args: [pull]
+          timeoutSeconds: 30
+  - label: unapproved generic executable
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: generic-unapproved
+          command: generic-unapproved
+          args: []
+          timeoutSeconds: 30
+  - label: Maven without offline mode
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-maven-online
+          command: mvn
+          args: [test]
+          timeoutSeconds: 300
+  - label: Gradle without offline mode
+    source: |
+      schemaVersion: "1.0"
+      commands:
+        - id: invalid-gradle-online
+          command: ./gradlew
+          args: [test]
+          timeoutSeconds: 300

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "reviewId": "review-v1-fixture",
+  "createdAt": "2026-07-26T00:00:00.000Z",
+  "snapshotHash": "sha256:v1-fixture",
+  "repository": {
+    "vcs": "git",
+    "name": "agent-review",
+    "baseCommit": "base-v1",
+    "headCommit": "head-v1"
+  },
+  "requestContext": {
+    "requirement": "Preserve the V1 protocol.",
+    "acceptanceCriteria": ["Legacy Role Context remains byte-identical."],
+    "changeDescription": "Freeze the legacy protocol fixtures.",
+    "issueReferences": ["MC1"]
+  },
+  "changeSet": {
+    "schemaVersion": "1.0",
+    "scope": {
+      "kind": "working-tree"
+    },
+    "workingTreeFingerprint": "sha256:v1-working-tree",
+    "files": [],
+    "warnings": []
+  },
+  "codeIntelligence": {
+    "schemaVersion": "1.0",
+    "provider": "basic",
+    "changedSymbols": [],
+    "impactedSymbols": [],
+    "impactPaths": [],
+    "relatedTests": [],
+    "warnings": []
+  },
+  "applicablePolicies": [],
+  "preflightEvidence": [],
+  "warnings": [],
+  "provenance": {
+    "changeProvider": "git",
+    "codeIntelligenceProvider": "basic",
+    "policyContentHash": "sha256:v1-policies",
+    "toolVersion": "0.1.0"
+  }
+}

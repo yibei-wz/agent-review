@@ -1,0 +1,90 @@
+schemaVersion: "1.0"
+packId: generic-core
+displayName: Generic core checks
+packVersion: "1"
+languages: [generic]
+checks:
+  - checkId: generic-build
+    displayName: Generic build
+    description: Run an already allowlisted repository build command when available.
+    capability: generic-build
+    language: generic
+    applicability:
+      scope: whole-repository
+      globs: ["**/*"]
+    commandId: generic-build
+    mode: advisory
+    required: false
+    roles: [correctness, architecture]
+    parser:
+      id: generic-exit-code
+  - checkId: generic-diff-check
+    displayName: Git whitespace check
+    description: Check the candidate diff for whitespace errors without installing a tool.
+    capability: generic-source-hygiene
+    language: generic
+    applicability:
+      scope: whole-repository
+      globs: ["**/*"]
+    commandId: generic-diff-check
+    mode: advisory
+    required: false
+    roles: [correctness, architecture]
+    parser:
+      id: generic-exit-code
+  - checkId: generic-lint
+    displayName: Generic lint
+    description: Run an already allowlisted repository lint command when available.
+    capability: generic-lint
+    language: generic
+    applicability:
+      scope: whole-repository
+      globs: ["**/*"]
+    commandId: generic-lint
+    mode: advisory
+    required: false
+    roles: [correctness, architecture]
+    parser:
+      id: generic-exit-code
+  - checkId: generic-secret-scan
+    displayName: Generic secret scan
+    description: Run an already allowlisted secret scanner when available.
+    capability: generic-secret-scan
+    language: generic
+    applicability:
+      scope: whole-repository
+      globs: ["**/*"]
+    commandId: generic-secret-scan
+    mode: advisory
+    required: false
+    roles: [security]
+    parser:
+      id: generic-exit-code
+  - checkId: generic-static-analysis
+    displayName: Generic static analysis
+    description: Run an already allowlisted static analysis command when available.
+    capability: generic-static-analysis
+    language: generic
+    applicability:
+      scope: whole-repository
+      globs: ["**/*"]
+    commandId: generic-static-analysis
+    mode: advisory
+    required: false
+    roles: [correctness, security]
+    parser:
+      id: generic-exit-code
+  - checkId: generic-test
+    displayName: Generic tests
+    description: Run an already allowlisted repository test command when available.
+    capability: generic-test
+    language: generic
+    applicability:
+      scope: whole-repository
+      globs: ["**/*"]
+    commandId: generic-test
+    mode: advisory
+    required: false
+    roles: [correctness, test]
+    parser:
+      id: generic-exit-code

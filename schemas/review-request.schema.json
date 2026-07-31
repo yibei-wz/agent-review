@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "readOnly": true,
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "repositoryRoot": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "scope": {
+      "readOnly": true,
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "working-tree" }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "kind": { "type": "string", "const": "staged" } },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "branch" },
+            "baseRef": { "type": "string", "minLength": 1, "pattern": "\\S" }
+          },
+          "required": ["kind", "baseRef"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "commit" },
+            "commit": { "type": "string", "minLength": 1, "pattern": "\\S" }
+          },
+          "required": ["kind", "commit"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "provider": { "type": "string", "enum": ["auto", "crg", "basic"] },
+    "requirement": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "acceptanceCriteria": {
+      "readOnly": true,
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "pattern": "\\S" }
+    },
+    "changeDescription": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "issueReferences": {
+      "readOnly": true,
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "pattern": "\\S" }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "repositoryRoot",
+    "scope",
+    "provider",
+    "acceptanceCriteria",
+    "issueReferences"
+  ],
+  "additionalProperties": false,
+  "$id": "https://agent-review.dev/schemas/review-request/v1"
+}

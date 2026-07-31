@@ -1,0 +1,65 @@
+schemaVersion: "1.0"
+packId: typescript-core
+displayName: TypeScript core checks
+packVersion: "1"
+languages: [typescript, javascript]
+checks:
+  - checkId: typescript-typecheck
+    displayName: TypeScript typecheck
+    description: Run the repository typecheck script.
+    capability: typescript-typecheck
+    language: typescript
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"]
+      requiresFiles: ["tsconfig.json"]
+    commandId: typescript-typecheck
+    mode: blocking
+    required: true
+    roles: [correctness, architecture]
+    parser:
+      id: generic-exit-code
+  - checkId: typescript-lint
+    displayName: TypeScript lint
+    description: Run the repository lint script and preserve advisory diagnostics.
+    capability: typescript-eslint
+    language: typescript
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"]
+      requiresFiles: ["eslint.config.mjs"]
+    commandId: typescript-lint
+    mode: advisory
+    required: false
+    roles: [correctness, architecture]
+    parser:
+      id: generic-exit-code
+  - checkId: typescript-test
+    displayName: TypeScript tests
+    description: Run the repository test script.
+    capability: typescript-test
+    language: typescript
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"]
+      requiresFiles: ["package.json"]
+    commandId: typescript-test
+    mode: advisory
+    required: true
+    roles: [correctness, test]
+    parser:
+      id: generic-exit-code
+  - checkId: typescript-optional-secret-scan
+    displayName: Optional secret scan
+    description: Use an already installed optional secret scanner when available.
+    capability: typescript-secret-scan
+    language: typescript
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"]
+    commandId: typescript-optional-secret-scan
+    mode: advisory
+    required: false
+    roles: [security]
+    parser:
+      id: generic-exit-code

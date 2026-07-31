@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0",
+  "findingId": "java-retry-regression-test",
+  "reviewId": "fixture-review-id",
+  "role": "test",
+  "severity": "HIGH",
+  "category": "regression",
+  "title": "Changed retry contradicts the idempotency regression test",
+  "claim": "The changed retry sends two random keys while OrderServiceTest requires both attempts to reuse idempotency-16.",
+  "locations": [
+    {
+      "path": "src/test/java/example/orders/OrderServiceTest.java",
+      "line": 10,
+      "endLine": 13
+    }
+  ],
+  "affectedPaths": ["src/main/java/example/orders/OrderService.java"],
+  "policyIds": ["PAYMENT-IDEMPOTENCY"],
+  "proposedEvidence": [
+    {
+      "type": "TEST",
+      "description": "Run the deterministic payment idempotency check.",
+      "commandId": "payment-idempotency-test",
+      "policyId": "PAYMENT-IDEMPOTENCY",
+      "location": {
+        "path": "src/test/java/example/orders/OrderServiceTest.java",
+        "line": 6
+      }
+    }
+  ],
+  "confidence": 0.98,
+  "status": "PROPOSED"
+}

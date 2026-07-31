@@ -1,0 +1,50 @@
+{
+  "reviewId": "review-v1-fixture",
+  "snapshotHash": "sha256:v1-fixture",
+  "requestContext": {
+    "requirement": "Preserve the V1 protocol.",
+    "acceptanceCriteria": ["Legacy Role Context remains byte-identical."],
+    "changeDescription": "Freeze the legacy protocol fixtures.",
+    "issueReferences": ["MC1"]
+  },
+  "changeSet": {
+    "schemaVersion": "1.0",
+    "scope": {
+      "kind": "working-tree"
+    },
+    "workingTreeFingerprint": "sha256:v1-working-tree",
+    "files": [],
+    "warnings": []
+  },
+  "codeIntelligence": {
+    "schemaVersion": "1.0",
+    "provider": "basic",
+    "changedSymbols": [],
+    "impactedSymbols": [],
+    "impactPaths": [],
+    "relatedTests": [],
+    "warnings": []
+  },
+  "applicablePolicies": [],
+  "preflightEvidence": [],
+  "warnings": [],
+  "provenance": {
+    "changeProvider": "git",
+    "codeIntelligenceProvider": "basic",
+    "policyContentHash": "sha256:v1-policies",
+    "toolVersion": "0.1.0"
+  },
+  "role": "correctness",
+  "instructions": [
+    "Check behavior regressions, boundary conditions, state transitions, concurrency, idempotency, error handling, and API contracts.",
+    "Tie every claim to an explicit acceptance criterion, invariant, or directly observable failure."
+  ],
+  "findingRequirements": [
+    "Submit one falsifiable claim per finding.",
+    "Include at least one precise repository-relative location.",
+    "Use only PROPOSED or QUESTION status.",
+    "Set confidence between 0 and 1.",
+    "Reference an applicable policy when the claim depends on that policy.",
+    "Propose evidence; do not claim an unexecuted check passed."
+  ]
+}

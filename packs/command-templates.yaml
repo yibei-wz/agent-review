@@ -1,0 +1,118 @@
+schemaVersion: "1.0"
+commands:
+  - id: generic-build
+    command: generic-build
+    args: []
+    timeoutSeconds: 600
+  - id: generic-diff-check
+    command: git
+    args: [diff, --check]
+    timeoutSeconds: 60
+  - id: generic-lint
+    command: generic-lint
+    args: []
+    timeoutSeconds: 300
+  - id: generic-secret-scan
+    command: generic-secret-scan
+    args: []
+    timeoutSeconds: 300
+  - id: generic-static-analysis
+    command: generic-static-analysis
+    args: []
+    timeoutSeconds: 600
+  - id: generic-test
+    command: generic-test
+    args: []
+    timeoutSeconds: 600
+  - id: java-archunit
+    command: ./mvnw
+    args: [--offline, test]
+    timeoutSeconds: 600
+  - id: java-checkstyle
+    command: ./mvnw
+    args: [--offline, checkstyle:checkstyle]
+    timeoutSeconds: 600
+  - id: java-gradle-archunit
+    command: ./gradlew
+    args: [--offline, test]
+    timeoutSeconds: 600
+  - id: java-gradle-checkstyle
+    command: ./gradlew
+    args: [--offline, checkstyleMain]
+    timeoutSeconds: 600
+  - id: java-gradle-pmd
+    command: ./gradlew
+    args: [--offline, pmdMain]
+    timeoutSeconds: 600
+  - id: java-gradle-spotbugs
+    command: ./gradlew
+    args: [--offline, spotbugsMain]
+    timeoutSeconds: 600
+  - id: java-gradle-test
+    command: ./gradlew
+    args: [--offline, test]
+    timeoutSeconds: 600
+  - id: java-pmd
+    command: ./mvnw
+    args: [--offline, pmd:check]
+    timeoutSeconds: 600
+  - id: java-spotbugs
+    command: ./mvnw
+    args: [--offline, spotbugs:check]
+    timeoutSeconds: 600
+  - id: java-test
+    command: ./mvnw
+    args: [--offline, test]
+    timeoutSeconds: 600
+  - id: typescript-lint
+    command: pnpm
+    args: [run, lint]
+    timeoutSeconds: 300
+  - id: typescript-lint-bun
+    command: bun
+    args: [run, lint]
+    timeoutSeconds: 300
+  - id: typescript-lint-npm
+    command: npm
+    args: [run, lint]
+    timeoutSeconds: 300
+  - id: typescript-lint-yarn
+    command: yarn
+    args: [run, lint]
+    timeoutSeconds: 300
+  - id: typescript-optional-secret-scan
+    command: agent-review-secret-scan
+    args: []
+    timeoutSeconds: 300
+  - id: typescript-test
+    command: pnpm
+    args: [run, test]
+    timeoutSeconds: 600
+  - id: typescript-test-bun
+    command: bun
+    args: [run, test]
+    timeoutSeconds: 600
+  - id: typescript-test-npm
+    command: npm
+    args: [run, test]
+    timeoutSeconds: 600
+  - id: typescript-test-yarn
+    command: yarn
+    args: [run, test]
+    timeoutSeconds: 600
+  - id: typescript-typecheck
+    command: pnpm
+    args: [run, typecheck]
+    timeoutSeconds: 300
+  - id: typescript-typecheck-bun
+    command: bun
+    args: [run, typecheck]
+    timeoutSeconds: 300
+  - id: typescript-typecheck-npm
+    command: npm
+    args: [run, typecheck]
+    timeoutSeconds: 300
+  - id: typescript-typecheck-yarn
+    command: yarn
+    args: [run, typecheck]
+    timeoutSeconds: 300

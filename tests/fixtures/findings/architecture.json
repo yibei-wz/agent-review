@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "findingId": "java-idempotency-contract-bypass",
+  "reviewId": "fixture-review-id",
+  "role": "architecture",
+  "severity": "HIGH",
+  "category": "contract",
+  "title": "Service bypasses the controller idempotency contract",
+  "claim": "OrderService accepts the controller idempotency key but replaces it before both PaymentGateway calls.",
+  "locations": [
+    {
+      "path": "src/main/java/example/orders/OrderService.java",
+      "line": 12,
+      "endLine": 17
+    }
+  ],
+  "affectedPaths": [
+    "src/main/java/example/orders/OrderController.java",
+    "src/main/java/example/orders/PaymentGateway.java"
+  ],
+  "policyIds": ["PAYMENT-IDEMPOTENCY"],
+  "proposedEvidence": [
+    {
+      "type": "CODE_PATH",
+      "description": "Compare the controller input with both gateway call arguments.",
+      "policyId": "PAYMENT-IDEMPOTENCY",
+      "location": {
+        "path": "src/main/java/example/orders/OrderController.java",
+        "line": 10,
+        "endLine": 12
+      }
+    }
+  ],
+  "confidence": 0.97,
+  "status": "PROPOSED"
+}

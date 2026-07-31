@@ -1,0 +1,10 @@
+schemaVersion: "1.0"
+enabled: true
+packs:
+  - source: builtin
+    id: generic-core
+overrides:
+  - checkId: shared-lint
+    mode: advisory
+  - checkId: shared-lint
+    mode: blocking

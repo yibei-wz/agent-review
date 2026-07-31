@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "readOnly": true,
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "packId": {
+      "type": "string",
+      "minLength": 1,
+      "allOf": [
+        { "pattern": "\\S" },
+        { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+      ]
+    },
+    "displayName": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "packVersion": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "languages": {
+      "readOnly": true,
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "allOf": [{ "pattern": "\\S" }, { "pattern": "^[a-z][a-z0-9+._-]*$" }]
+      }
+    },
+    "checks": {
+      "readOnly": true,
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "checkId": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                ]
+              },
+              "displayName": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "capability": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                ]
+              },
+              "language": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z][a-z0-9+._-]*$" }
+                ]
+              },
+              "applicability": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": ["changed-files", "whole-repository"]
+                  },
+                  "globs": {
+                    "readOnly": true,
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  },
+                  "requiresFiles": {
+                    "readOnly": true,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  }
+                },
+                "required": ["scope", "globs"],
+                "additionalProperties": false
+              },
+              "commandId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "roles": {
+                "readOnly": true,
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["correctness", "security", "architecture", "test"]
+                }
+              },
+              "parser": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "allOf": [
+                      { "pattern": "\\S" },
+                      { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                    ]
+                  },
+                  "outputFiles": {
+                    "readOnly": true,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  }
+                },
+                "required": ["id"],
+                "additionalProperties": false
+              },
+              "replaces": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "allOf": [
+                    { "pattern": "\\S" },
+                    { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                  ]
+                }
+              },
+              "mode": { "type": "string", "const": "off" },
+              "required": { "type": "boolean", "const": false }
+            },
+            "required": [
+              "checkId",
+              "displayName",
+              "language",
+              "applicability",
+              "commandId",
+              "roles",
+              "parser",
+              "mode",
+              "required"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "checkId": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                ]
+              },
+              "displayName": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "capability": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                ]
+              },
+              "language": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z][a-z0-9+._-]*$" }
+                ]
+              },
+              "applicability": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": ["changed-files", "whole-repository"]
+                  },
+                  "globs": {
+                    "readOnly": true,
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  },
+                  "requiresFiles": {
+                    "readOnly": true,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  }
+                },
+                "required": ["scope", "globs"],
+                "additionalProperties": false
+              },
+              "commandId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "roles": {
+                "readOnly": true,
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["correctness", "security", "architecture", "test"]
+                }
+              },
+              "parser": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "allOf": [
+                      { "pattern": "\\S" },
+                      { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                    ]
+                  },
+                  "outputFiles": {
+                    "readOnly": true,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  }
+                },
+                "required": ["id"],
+                "additionalProperties": false
+              },
+              "replaces": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "allOf": [
+                    { "pattern": "\\S" },
+                    { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                  ]
+                }
+              },
+              "mode": { "type": "string", "const": "advisory" },
+              "required": { "type": "boolean" }
+            },
+            "required": [
+              "checkId",
+              "displayName",
+              "language",
+              "applicability",
+              "commandId",
+              "roles",
+              "parser",
+              "mode",
+              "required"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "checkId": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                ]
+              },
+              "displayName": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "capability": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                ]
+              },
+              "language": {
+                "type": "string",
+                "minLength": 1,
+                "allOf": [
+                  { "pattern": "\\S" },
+                  { "pattern": "^[a-z][a-z0-9+._-]*$" }
+                ]
+              },
+              "applicability": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": ["changed-files", "whole-repository"]
+                  },
+                  "globs": {
+                    "readOnly": true,
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  },
+                  "requiresFiles": {
+                    "readOnly": true,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  }
+                },
+                "required": ["scope", "globs"],
+                "additionalProperties": false
+              },
+              "commandId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "roles": {
+                "readOnly": true,
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["correctness", "security", "architecture", "test"]
+                }
+              },
+              "parser": {
+                "readOnly": true,
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "allOf": [
+                      { "pattern": "\\S" },
+                      { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                    ]
+                  },
+                  "outputFiles": {
+                    "readOnly": true,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?![A-Za-z][A-Za-z0-9+.-]*:\\/\\/)(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+                    }
+                  }
+                },
+                "required": ["id"],
+                "additionalProperties": false
+              },
+              "replaces": {
+                "readOnly": true,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "allOf": [
+                    { "pattern": "\\S" },
+                    { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" }
+                  ]
+                }
+              },
+              "mode": { "type": "string", "const": "blocking" },
+              "required": { "type": "boolean" }
+            },
+            "required": [
+              "checkId",
+              "displayName",
+              "language",
+              "applicability",
+              "commandId",
+              "roles",
+              "parser",
+              "mode",
+              "required"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "packId",
+    "displayName",
+    "packVersion",
+    "languages",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "$id": "https://agent-review.dev/schemas/check-pack/v1"
+}

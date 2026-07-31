@@ -1,0 +1,49 @@
+name: Bug report
+description: 报告可复现的产品问题；安全漏洞请勿使用此模板。
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: 安全漏洞请改用仓库 Security 页面的私密报告入口。
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: 请填写版本号或完整提交 SHA。
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - CLI
+        - MCP
+        - Review protocol or schema
+        - Mechanical Check Packs
+        - Codex integration
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: 不要粘贴凭证、客户数据或本机私密路径。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: 操作系统、Node、pnpm、Git、CRG 是否安装；请先脱敏。
+    validations:
+      required: true

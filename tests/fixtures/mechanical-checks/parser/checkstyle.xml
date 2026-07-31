@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="10.0">
+  <file name="src/Z.java">
+    <error line="20" column="3" severity="warning" message="parser-secret warning" source="example.RuleZ" />
+  </file>
+  <file name="/outside/External.java">
+    <error line="2" severity="error" message="External location" source="example.ExternalRule" />
+  </file>
+  <file name="src/A.java">
+    <error line="3" severity="error" message="First deterministic diagnostic" source="example.RuleA" />
+  </file>
+</checkstyle>

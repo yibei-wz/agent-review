@@ -1,0 +1,22 @@
+# Project-local Codex configuration for using Agent Review as a product.
+# Do not pin a model here; use the user's available Codex model.
+
+[agents]
+max_concurrent_threads_per_session = 4
+
+# Codex starts it from this repository root.
+[mcp_servers.agent_review]
+command = "node"
+args = ["dist/cli/program.js", "--repository", ".", "mcp"]
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+enabled = true
+enabled_tools = [
+  "prepare_review",
+  "get_review_bundle",
+  "get_role_context",
+  "submit_findings",
+  "run_evidence_checks",
+  "finalize_review",
+  "get_review_report",
+]

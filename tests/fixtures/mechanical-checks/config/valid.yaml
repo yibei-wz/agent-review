@@ -1,0 +1,12 @@
+schemaVersion: "1.0"
+enabled: true
+packs:
+  - source: builtin
+    id: generic-core
+  - source: path
+    path: .agent-review/check-packs/team-override.yaml
+overrides:
+  - checkId: shared-lint
+    mode: blocking
+    required: true
+    roles: [security]

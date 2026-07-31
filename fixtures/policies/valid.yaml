@@ -1,0 +1,16 @@
+schemaVersion: "1.0"
+rules:
+  - id: PAYMENT-001
+    title: Payment mutation must preserve idempotency
+    categories:
+      - correctness
+      - architecture
+    severity: HIGH
+    appliesTo:
+      globs:
+        - "src/**/payment/**"
+    invariant: A retried payment request must not create a second charge.
+    safePath: Reuse an idempotency key or reject duplicate requests before charging.
+    requiredEvidence:
+      - TEST
+      - CODE_PATH

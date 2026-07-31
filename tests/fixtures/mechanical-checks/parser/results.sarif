@@ -1,0 +1,53 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": { "driver": { "name": "Example Analyzer" } },
+      "results": [
+        {
+          "ruleId": "rule-z",
+          "level": "warning",
+          "message": { "text": "parser-secret warning" },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "src/z%20file.ts" },
+                "region": { "startLine": 8, "endLine": 9 }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "outside-rule",
+          "level": "error",
+          "message": { "text": "Outside location" },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "file:///outside/external.ts" },
+                "region": { "startLine": 2 }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tool": { "driver": { "name": "Second Analyzer" } },
+      "results": [
+        {
+          "ruleId": "rule-a",
+          "message": { "text": "First deterministic result" },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": { "uri": "./src/a.ts" },
+                "region": { "startLine": 3 }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

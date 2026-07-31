@@ -1,0 +1,12 @@
+.DS_Store
+**/.DS_Store
+.agent-review/
+.env
+.env.*
+!.env.example
+*.log
+*.tgz
+*.zip
+coverage/
+dist/
+node_modules/

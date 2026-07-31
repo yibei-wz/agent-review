@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="4" failures="1" errors="1" skipped="1">
+  <testsuite name="example" tests="4" failures="1" errors="1" skipped="1">
+    <testcase classname="example.ParserTest" name="passes" time="0.01" />
+    <testcase classname="example.ParserTest" name="fails" file="src/failing.ts" line="12">
+      <failure message="parser-secret failure">expected true</failure>
+    </testcase>
+    <testcase classname="example.ParserTest" name="errors" file="/outside/error.ts" line="7">
+      <error message="Unexpected exception">stack trace</error>
+    </testcase>
+    <testcase classname="example.ParserTest" name="skipped">
+      <skipped />
+    </testcase>
+  </testsuite>
+</testsuites>

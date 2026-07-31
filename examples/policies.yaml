@@ -1,0 +1,15 @@
+schemaVersion: "1.0"
+rules:
+  - id: EXAMPLE-001
+    title: Public errors must not expose internal diagnostics
+    categories:
+      - security
+      - correctness
+    severity: HIGH
+    appliesTo:
+      globs:
+        - "src/mcp/**"
+    invariant: Public MCP errors contain a stable code and no raw internal exception text.
+    safePath: Map boundary failures to documented public error codes.
+    requiredEvidence:
+      - TEST

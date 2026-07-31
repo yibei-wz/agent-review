@@ -1,0 +1,161 @@
+schemaVersion: "1.0"
+packId: java-core
+displayName: Java core checks
+packVersion: "1"
+languages: [java]
+checks:
+  - checkId: java-checkstyle
+    displayName: Java Checkstyle
+    description: Run the repository Checkstyle configuration through the Maven wrapper offline.
+    capability: java-checkstyle
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["mvnw", "pom.xml", "config/checkstyle/checkstyle.xml"]
+    commandId: java-checkstyle
+    mode: blocking
+    required: true
+    roles: [correctness, architecture]
+    parser:
+      id: checkstyle-xml
+      outputFiles: ["target/checkstyle-result.xml"]
+  - checkId: java-test
+    displayName: Java tests
+    description: Run Maven wrapper tests offline and parse Surefire JUnit XML.
+    capability: java-test
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["mvnw", "pom.xml"]
+    commandId: java-test
+    mode: advisory
+    required: true
+    roles: [correctness, test]
+    parser:
+      id: junit-xml
+      outputFiles: ["target/surefire-reports/*.xml"]
+  - checkId: java-pmd
+    displayName: Java PMD
+    description: Run an existing Maven PMD configuration offline.
+    capability: java-pmd
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["mvnw", "pom.xml", "config/pmd/pmd.xml"]
+    commandId: java-pmd
+    mode: advisory
+    required: false
+    roles: [correctness, architecture]
+    parser:
+      id: generic-exit-code
+  - checkId: java-spotbugs
+    displayName: Java SpotBugs
+    description: Run an existing Maven SpotBugs configuration offline.
+    capability: java-spotbugs
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["mvnw", "pom.xml", "config/spotbugs/spotbugs.xml"]
+    commandId: java-spotbugs
+    mode: advisory
+    required: false
+    roles: [correctness, security]
+    parser:
+      id: generic-exit-code
+  - checkId: java-archunit
+    displayName: Java ArchUnit
+    description: Run existing ArchUnit tests through Maven offline.
+    capability: java-archunit
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles:
+        ["mvnw", "pom.xml", "src/test/resources/archunit.properties"]
+    commandId: java-archunit
+    mode: advisory
+    required: false
+    roles: [architecture, test]
+    parser:
+      id: generic-exit-code
+  - checkId: java-gradle-checkstyle
+    displayName: Java Gradle Checkstyle
+    description: Run the repository Checkstyle configuration through the Gradle wrapper offline.
+    capability: java-checkstyle
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["gradlew", "config/checkstyle/checkstyle.xml"]
+    commandId: java-gradle-checkstyle
+    mode: blocking
+    required: true
+    roles: [correctness, architecture]
+    parser:
+      id: checkstyle-xml
+      outputFiles: ["build/reports/checkstyle/*.xml"]
+  - checkId: java-gradle-test
+    displayName: Java Gradle tests
+    description: Run Gradle wrapper tests offline and parse JUnit XML.
+    capability: java-test
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["gradlew"]
+    commandId: java-gradle-test
+    mode: advisory
+    required: true
+    roles: [correctness, test]
+    parser:
+      id: junit-xml
+      outputFiles: ["build/test-results/test/*.xml"]
+  - checkId: java-gradle-pmd
+    displayName: Java Gradle PMD
+    description: Run an existing Gradle PMD configuration offline.
+    capability: java-pmd
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["gradlew", "config/pmd/pmd.xml"]
+    commandId: java-gradle-pmd
+    mode: advisory
+    required: false
+    roles: [correctness, architecture]
+    parser:
+      id: generic-exit-code
+  - checkId: java-gradle-spotbugs
+    displayName: Java Gradle SpotBugs
+    description: Run an existing Gradle SpotBugs configuration offline.
+    capability: java-spotbugs
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["gradlew", "config/spotbugs/spotbugs.xml"]
+    commandId: java-gradle-spotbugs
+    mode: advisory
+    required: false
+    roles: [correctness, security]
+    parser:
+      id: generic-exit-code
+  - checkId: java-gradle-archunit
+    displayName: Java Gradle ArchUnit
+    description: Run existing ArchUnit tests through the Gradle wrapper offline.
+    capability: java-archunit
+    language: java
+    applicability:
+      scope: changed-files
+      globs: ["src/**/*.java"]
+      requiresFiles: ["gradlew", "src/test/resources/archunit.properties"]
+    commandId: java-gradle-archunit
+    mode: advisory
+    required: false
+    roles: [architecture, test]
+    parser:
+      id: generic-exit-code

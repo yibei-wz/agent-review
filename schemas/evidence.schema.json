@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "readOnly": true,
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "evidenceId": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "reviewId": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "CODE_PATH",
+        "POLICY",
+        "COMMAND",
+        "TEST",
+        "STATIC_ANALYSIS",
+        "HUMAN"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL", "ERROR", "TIMEOUT"]
+    },
+    "summary": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "source": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "commandId": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "exitCode": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "stdout": { "type": "string" },
+    "stderr": { "type": "string" },
+    "outputTruncated": { "type": "boolean" },
+    "locations": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!\\/)(?![A-Za-z]:[\\\\/])(?!.*(?:^|\\/)\\.\\.(?:\\/|$))(?!.*\\\\).+$"
+          },
+          "line": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "endLine": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["path", "line"],
+        "additionalProperties": false
+      }
+    },
+    "relatedFindingIds": {
+      "readOnly": true,
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "pattern": "\\S" }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "evidenceId",
+    "reviewId",
+    "type",
+    "status",
+    "summary",
+    "source",
+    "outputTruncated",
+    "locations",
+    "relatedFindingIds"
+  ],
+  "additionalProperties": false,
+  "$id": "https://agent-review.dev/schemas/evidence/v1"
+}

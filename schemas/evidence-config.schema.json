@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "readOnly": true,
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "evidenceCommands": {
+      "readOnly": true,
+      "type": "array",
+      "items": {
+        "readOnly": true,
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "command": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "args": {
+            "readOnly": true,
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 3600
+          }
+        },
+        "required": ["id", "command", "args", "timeoutSeconds"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schemaVersion", "evidenceCommands"],
+  "additionalProperties": false,
+  "$id": "https://agent-review.dev/schemas/evidence-config/v1"
+}

@@ -1,0 +1,18 @@
+schemaVersion: "1.0"
+rules:
+  - id: PAYMENT-IDEMPOTENCY
+    title: Payment retries preserve idempotency
+    categories:
+      - correctness
+      - security
+      - architecture
+      - test
+    severity: HIGH
+    appliesTo:
+      globs:
+        - "src/main/java/**/OrderService.java"
+    invariant: A retried payment must reuse the caller-provided idempotency key and must not create a duplicate charge.
+    safePath: Pass the same idempotency key to every PaymentGateway attempt.
+    requiredEvidence:
+      - TEST
+      - CODE_PATH
