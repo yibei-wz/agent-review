@@ -87,7 +87,7 @@ See [Architecture](docs/architecture.md) for module and data-flow details.
 5. If validation is useful, the coordinator selects stable `commandId` values from `.agent-review/config.yaml`; reviewers never submit a command for direct execution.
 6. `finalize` persists deterministic JSON/Markdown and `report` retrieves it.
 
-See the copyable [review workflow](docs/review-workflow.md).
+See the copyable [review workflow](docs/review-workflow.en.md).
 
 ## Git scopes
 
@@ -100,12 +100,12 @@ See the copyable [review workflow](docs/review-workflow.md).
 
 ## Reviewer roles
 
-| Role           | Focus                                                                   |
-| -------------- | ----------------------------------------------------------------------- |
-| `correctness`  | Requirements, acceptance criteria, state, and boundary behavior         |
-| `security`     | Trust boundaries, validation, disclosure, and dangerous execution       |
-| `architecture` | Dependency direction, responsibilities, protocol, and evolution cost    |
-| `test`         | Regression coverage, failure paths, contracts, and evidence sufficiency |
+| Role           | Focus                                                                   | Does not replace                                      |
+| -------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| `correctness`  | Requirements, acceptance criteria, state, and boundary behavior         | The product owner's final interpretation              |
+| `security`     | Trust boundaries, validation, disclosure, and dangerous execution       | Professional penetration testing or runtime isolation |
+| `architecture` | Dependency direction, responsibilities, protocol, and evolution cost    | An unapproved architecture redesign                   |
+| `test`         | Regression coverage, failure paths, contracts, and evidence sufficiency | Treating test success as proof of product correctness |
 
 ## ReviewBundle and code intelligence
 
@@ -133,6 +133,12 @@ Code-intelligence modes are:
 
 See [Protocol](docs/protocol.md) for Schemas, result envelopes, and compatibility rules.
 
+## Deterministic checks and Evidence
+
+Standard Evidence commands are declared in `.agent-review/config.yaml`. Mechanical Check Packs resolve their Pack, command template, mode, Parser, and roles from the scope-selected trusted Git object, then run the pre-approved command in the candidate workspace. Built-in Packs do not install tools automatically or download remote rules.
+
+Evidence may support a Finding, but running a check does not automatically mark that Finding `VERIFIED`. An unexecuted command cannot be recorded as passed. A Mechanical Diagnostic describes candidate behavior and does not automatically become a product Finding.
+
 ## Quick start
 
 Requirements: Node.js 24–26, pnpm 10.34.5, and Git. CRG is optional.
@@ -149,7 +155,7 @@ node dist/cli/program.js --repository /path/to/target prepare \
   --acceptance-criterion "State one falsifiable acceptance criterion"
 ```
 
-The result contains `reviewId` and `snapshotHash`. Continue with the four contexts, submit Findings, optionally run Evidence, and finalize. The [Quick start](docs/quick-start.md) includes the full CLI flow, tarball installation, and Codex MCP configuration.
+The result contains `reviewId` and `snapshotHash`. Continue with the four contexts, submit Findings, optionally run Evidence, and finalize. The [Quick start](docs/quick-start.en.md) includes the full CLI flow, tarball installation, and Codex MCP configuration.
 
 ## Sanitized example
 
@@ -184,7 +190,7 @@ pnpm build
 pnpm verify
 ```
 
-CI uses Node 24, pnpm 10.34.5, a frozen lockfile, read-only `contents` permission, no repository secrets, no publishing, and no artifact upload. See [CONTRIBUTING.md](CONTRIBUTING.md).
+CI uses Node 24, pnpm 10.34.5, a frozen lockfile, read-only `contents` permission, no repository secrets, no publishing, and no artifact upload. See [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md).
 
 ## Usage and licensing
 
@@ -202,14 +208,17 @@ or use this project commercially without prior written permission.
 
 ## Documentation
 
-- [Quick start](docs/quick-start.md)
-- [Review workflow](docs/review-workflow.md)
+- [Quick start](docs/quick-start.en.md)
+- [Review workflow](docs/review-workflow.en.md)
 - [Architecture](docs/architecture.md)
 - [Protocol and JSON Schemas](docs/protocol.md)
 - [Security model](docs/security.md)
 - [Mechanical Check Packs](docs/mechanical-check-packs.md)
 - [Provider contract](docs/provider-contract.md)
 - [Codex integration](integrations/codex/README.md)
+- [Bilingual documentation index](docs/README.md)
+- [Security policy](SECURITY_EN.md)
+- [Contribution guide](CONTRIBUTING_EN.md)
 - [Chinese README](README.md)
 
 The design documents explain product boundaries but are not the onboarding entry point; current behavior is defined by the user documentation, implementation, and tests.

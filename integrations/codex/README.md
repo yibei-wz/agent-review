@@ -1,5 +1,7 @@
 # Codex product integration
 
+English · [中文](README.zh-CN.md)
+
 This directory documents how Codex consumes Agent Review as a product.
 
 After `pnpm build`:

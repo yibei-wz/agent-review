@@ -1,23 +1,23 @@
-name: Bug report
-description: 报告可复现的产品问题；安全漏洞请勿使用此模板。
+name: Bug report / 缺陷报告
+description: Report a reproducible product issue / 报告可复现的产品问题；安全漏洞请勿使用此模板。
 title: "[Bug]: "
 labels:
   - bug
 body:
   - type: markdown
     attributes:
-      value: 安全漏洞请改用仓库 Security 页面的私密报告入口。
+      value: Security vulnerabilities must use [Security → Report a vulnerability](https://github.com/yibei-wz/agent-review/security/advisories/new). / 安全漏洞请使用 [Security → Report a vulnerability](https://github.com/yibei-wz/agent-review/security/advisories/new) 私密报告。
   - type: input
     id: version
     attributes:
-      label: Version or commit
-      description: 请填写版本号或完整提交 SHA。
+      label: Version or commit / 版本或提交
+      description: Provide the version or full commit SHA. / 请填写版本号或完整提交 SHA。
     validations:
       required: true
   - type: dropdown
     id: surface
     attributes:
-      label: Surface
+      label: Surface / 影响范围
       options:
         - CLI
         - MCP
@@ -30,20 +30,20 @@ body:
   - type: textarea
     id: reproduction
     attributes:
-      label: Minimal reproduction
-      description: 不要粘贴凭证、客户数据或本机私密路径。
+      label: Minimal reproduction / 最小复现
+      description: Do not paste credentials, customer data, or private local paths. / 不要粘贴凭证、客户数据或本机私密路径。
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected and actual behavior
+      label: Expected and actual behavior / 预期与实际行为
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Environment
-      description: 操作系统、Node、pnpm、Git、CRG 是否安装；请先脱敏。
+      label: Environment / 环境
+      description: Include the OS, Node, pnpm, Git, and CRG availability after redaction. / 请填写操作系统、Node、pnpm、Git、CRG 是否安装，并先脱敏。
     validations:
       required: true

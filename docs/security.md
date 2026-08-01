@@ -1,5 +1,7 @@
 # Security model
 
+English · [中文](security.zh-CN.md)
+
 Agent Review V1 treats repository paths, Git output, YAML and JSON files, MCP requests, CRG responses, environment variables, reviewer submissions, and process results as untrusted boundary data. Runtime schemas validate those values before they enter application or domain code.
 
 ## Controls
