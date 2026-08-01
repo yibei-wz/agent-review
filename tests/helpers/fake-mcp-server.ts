@@ -333,7 +333,6 @@ export async function runFakeMcpServer(
   }
 
   await server.connect(new StdioServerTransport());
-  await recordEvent(args, "connected");
   if (mode === "stall-shutdown") {
     process.on("SIGTERM", () => process.stderr.write(""));
     await delay(60_000);

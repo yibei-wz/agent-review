@@ -234,7 +234,6 @@ describe("CrgCodeIntelligenceProvider fake MCP contract", () => {
     expect(result.impactPaths).toHaveLength(1);
     expect(result.relatedTests).toHaveLength(1);
     expect(await readEvents(eventsFile)).toEqual([
-      "connected",
       "build",
       "detect",
       "context",
@@ -321,7 +320,6 @@ describe("CrgCodeIntelligenceProvider fake MCP contract", () => {
       }).analyze(changeSet, new AbortController().signal),
     ).rejects.toMatchObject({ code: "CRG_PROTOCOL_UNSUPPORTED" });
     expect(await readEvents(eventsFile)).toEqual([
-      "connected",
       "build",
       "detect",
       "context",
@@ -382,18 +380,12 @@ describe("CrgCodeIntelligenceProvider fake MCP contract", () => {
   });
 
   it.each([
-    ["stall-build", ["connected", "build"]],
-    ["stall-detect", ["connected", "build", "detect"]],
-    ["stall-context", ["connected", "build", "detect", "context"]],
+    ["stall-build", ["build"]],
+    ["stall-detect", ["build", "detect"]],
+    ["stall-context", ["build", "detect", "context"]],
     [
       "stall-query",
-      [
-        "connected",
-        "build",
-        "detect",
-        "context",
-        "query:OrderService.placeOrder",
-      ],
+      ["build", "detect", "context", "query:OrderService.placeOrder"],
     ],
   ] as const)(
     "bounds %s and does not invoke later tools",
