@@ -20,6 +20,7 @@ import {
   StaticCommandTemplateProvider,
 } from "./adapters/mechanical-checks/command-template-loader.js";
 import { AtomicCheckConfigWriter } from "./adapters/mechanical-checks/atomic-check-config-writer.js";
+import { FileSystemCodexSetupInstaller } from "./adapters/setup/codex-setup-installer.js";
 import {
   buildTrustedExecutionConfigProvenance,
   GitTrustedExecutionConfigSource,
@@ -64,6 +65,10 @@ import {
   type RunMechanicalChecksResult,
 } from "./application/run-mechanical-checks.js";
 import { submitFindings } from "./application/submit-findings.js";
+import {
+  setupCodexRepository,
+  type SetupCodexRepositoryResult,
+} from "./application/setup-codex-repository.js";
 import { validateCandidateExecutionConfig } from "./application/validate-candidate-execution-config.js";
 import {
   validateMechanicalChecks,
@@ -117,6 +122,9 @@ export interface AgentReviewApplication extends ReviewMcpApplication {
   readonly initializeCheckPack: (
     packId: string,
   ) => Promise<InitializeCheckPackResult>;
+  readonly setupCodexRepository: (
+    apply: boolean,
+  ) => Promise<SetupCodexRepositoryResult>;
   readonly reportPath: (reviewId: string) => string;
 }
 
@@ -252,6 +260,7 @@ export function createAgentReviewApplication(
   const candidateDocumentParser = new YamlCandidateConfigDocumentParser();
   const snapshotVerifier = new LocalGitSnapshotVerifier(changeProvider);
   const checkConfigurationWriter = new AtomicCheckConfigWriter();
+  const codexSetupInstaller = new FileSystemCodexSetupInstaller();
   const packagedCommandTemplateProvider =
     options.commandTemplates === undefined
       ? new RepositoryCommandTemplateProvider(
@@ -583,6 +592,17 @@ export function createAgentReviewApplication(
           builtinPackRegistry,
           commandTemplateProvider: packagedCommandTemplateProvider,
           configurationWriter: checkConfigurationWriter,
+        },
+      ),
+    setupCodexRepository: (apply) =>
+      setupCodexRepository(
+        { repositoryRoot, apply },
+        {
+          builtinPackRegistry,
+          commandTemplateProvider: packagedCommandTemplateProvider,
+          configurationWriter: checkConfigurationWriter,
+          detector: repositoryDetector,
+          installer: codexSetupInstaller,
         },
       ),
     doctor,

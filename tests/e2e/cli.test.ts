@@ -343,6 +343,7 @@ describe("agent-review CLI", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stderr).toBe("");
     for (const command of [
+      "setup",
       "init",
       "checks",
       "prepare",

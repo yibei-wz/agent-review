@@ -1,4 +1,5 @@
 import {
+  lstat,
   mkdir,
   mkdtemp,
   readFile,
@@ -43,6 +44,25 @@ afterEach(async () => {
 });
 
 describe("AtomicCheckConfigWriter", () => {
+  it("plans a multi-Pack configuration without creating files", async () => {
+    const root = await temporaryRoot();
+    const writer = new AtomicCheckConfigWriter();
+
+    const result = await writer.planAll({
+      repositoryRoot: root,
+      packIds: ["generic-core", "test-pack"],
+      commands: [command],
+    });
+
+    expect(result.files).toEqual([
+      { path: ".agent-review/config.yaml", status: "created" },
+      { path: ".agent-review/checks.yaml", status: "created" },
+    ]);
+    await expect(lstat(join(root, ".agent-review"))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+  });
+
   it("creates both validated files while leaving project and policy files unchanged", async () => {
     const root = await temporaryRoot();
     await writeFile(join(root, "package.json"), '{"name":"fixture"}\n', "utf8");

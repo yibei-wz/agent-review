@@ -213,6 +213,16 @@ export class IsolatedCliTestRuntime {
         join(buildDirectory, "packs"),
         "dir",
       );
+      await symlink(
+        join(this.#repositoryRoot, ".agents"),
+        join(buildDirectory, ".agents"),
+        "dir",
+      );
+      await symlink(
+        join(this.#repositoryRoot, ".codex"),
+        join(buildDirectory, ".codex"),
+        "dir",
+      );
       const outputDirectory = join(buildDirectory, "dist");
       const result = await this.#startProcess(
         [

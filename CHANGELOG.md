@@ -6,6 +6,13 @@ This file records externally observable changes with Chinese and English summari
 
 ## [Unreleased]
 
+### Features / 功能
+
+- 新增 `agent-review setup`，通过一次确认完成基础配置、Codex MCP、Review Skill、四个只读 Reviewer 和按语言选择的 Mechanical Check Packs。
+- Add `agent-review setup` to configure the base files, Codex MCP, Review Skill, four read-only reviewers, and language-selected Mechanical Check Packs after one confirmation.
+- 初始化不会运行目标仓库代码或自动提交；Mechanical 配置在人工审查并提交前保持待信任状态。
+- Setup does not execute target-repository code or commit files; Mechanical configuration remains pending until a human reviews and commits it.
+
 ### Documentation / 文档
 
 - 补齐核心用户路径、社区文件和 GitHub 模板的中英文入口，并为技术参考增加另一语言摘要。

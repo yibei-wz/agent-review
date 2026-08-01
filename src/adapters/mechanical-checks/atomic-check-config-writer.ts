@@ -15,6 +15,8 @@ import { basename, dirname, join } from "node:path";
 import { parse, stringify } from "yaml";
 
 import type {
+  CheckConfigurationBatchWriteInput,
+  CheckConfigurationBatchWriter,
   CheckConfigurationFileResult,
   CheckConfigurationWriteInput,
   CheckConfigurationWriteResult,
@@ -49,6 +51,12 @@ interface Publication {
 interface PreparedPublication extends Publication {
   readonly temporaryPath: string;
   readonly backupPath: string | undefined;
+}
+
+interface PreparedConfigurationWrite {
+  readonly directory: { readonly path: string; readonly exists: boolean };
+  readonly files: readonly CheckConfigurationFileResult[];
+  readonly publications: readonly Publication[];
 }
 
 function fileSystemCode(error: unknown): string | undefined {
@@ -242,20 +250,24 @@ function mergeEvidenceConfig(
 
 function mergeChecksConfig(
   current: MechanicalChecksConfig,
-  packId: string,
+  packIds: readonly string[],
 ): { readonly changed: boolean; readonly config: MechanicalChecksConfig } {
-  const configured = current.packs.some(
-    (reference) => reference.source === "builtin" && reference.id === packId,
+  const configured = new Set(
+    current.packs
+      .filter((reference) => reference.source === "builtin")
+      .map((reference) => reference.id),
   );
-  const changed = !current.enabled || !configured;
+  const missing = packIds.filter((packId) => !configured.has(packId));
+  const changed = !current.enabled || missing.length > 0;
   return {
     changed,
     config: MechanicalChecksConfigSchema.parse({
       ...current,
       enabled: true,
-      packs: configured
-        ? current.packs
-        : [...current.packs, { source: "builtin", id: packId }],
+      packs: [
+        ...current.packs,
+        ...missing.map((id) => ({ source: "builtin" as const, id })),
+      ],
     }),
   };
 }
@@ -378,66 +390,108 @@ function fileResult(
   });
 }
 
-export class AtomicCheckConfigWriter implements CheckConfigurationWriter {
+async function prepareConfigurationWrite(
+  input: CheckConfigurationBatchWriteInput,
+): Promise<PreparedConfigurationWrite> {
+  const packIds = [...new Set(input.packIds)];
+  if (
+    packIds.length === 0 ||
+    packIds.some(
+      (packId) => !StableCheckIdentifierSchema.safeParse(packId).success,
+    )
+  ) {
+    throw invalidConfiguration("INVALID_PACK_ID");
+  }
+  const repositoryRoot = await canonicalRepositoryRoot(input.repositoryRoot);
+  const directory = await safeConfigurationDirectory(repositoryRoot);
+  const configPath = join(directory.path, EVIDENCE_CONFIG_FILE);
+  const checksPath = join(directory.path, CHECKS_CONFIG_FILE);
+  const [storedEvidence, storedChecks] = await Promise.all([
+    readSafeFile(configPath),
+    readSafeFile(checksPath),
+  ]);
+  const mergedEvidence = mergeEvidenceConfig(
+    evidenceConfig(storedEvidence),
+    input.commands,
+  );
+  const mergedChecks = mergeChecksConfig(checksConfig(storedChecks), packIds);
+  return Object.freeze({
+    directory,
+    files: Object.freeze([
+      fileResult(
+        ".agent-review/config.yaml",
+        storedEvidence.exists,
+        mergedEvidence.changed,
+      ),
+      fileResult(
+        ".agent-review/checks.yaml",
+        storedChecks.exists,
+        mergedChecks.changed,
+      ),
+    ]),
+    publications: Object.freeze([
+      ...(mergedEvidence.changed
+        ? [
+            {
+              targetPath: configPath,
+              contents: yaml(mergedEvidence.config),
+              existed: storedEvidence.exists,
+            },
+          ]
+        : []),
+      ...(mergedChecks.changed
+        ? [
+            {
+              targetPath: checksPath,
+              contents: yaml(mergedChecks.config),
+              existed: storedChecks.exists,
+            },
+          ]
+        : []),
+    ]),
+  });
+}
+
+export class AtomicCheckConfigWriter
+  implements CheckConfigurationWriter, CheckConfigurationBatchWriter
+{
   public async write(
     input: CheckConfigurationWriteInput,
   ): Promise<CheckConfigurationWriteResult> {
-    const packId = StableCheckIdentifierSchema.safeParse(input.packId);
-    if (!packId.success) {
-      throw invalidConfiguration("INVALID_PACK_ID");
-    }
-    const repositoryRoot = await canonicalRepositoryRoot(input.repositoryRoot);
-    const directory = await safeConfigurationDirectory(repositoryRoot);
-    const configPath = join(directory.path, EVIDENCE_CONFIG_FILE);
-    const checksPath = join(directory.path, CHECKS_CONFIG_FILE);
-    const [storedEvidence, storedChecks] = await Promise.all([
-      readSafeFile(configPath),
-      readSafeFile(checksPath),
-    ]);
+    return this.writeAll({
+      repositoryRoot: input.repositoryRoot,
+      packIds: [input.packId],
+      commands: input.commands,
+    });
+  }
 
-    const mergedEvidence = mergeEvidenceConfig(
-      evidenceConfig(storedEvidence),
-      input.commands,
-    );
-    const mergedChecks = mergeChecksConfig(
-      checksConfig(storedChecks),
-      packId.data,
-    );
+  public async planAll(
+    input: CheckConfigurationBatchWriteInput,
+  ): Promise<CheckConfigurationWriteResult> {
+    const prepared = await prepareConfigurationWrite(input);
+    return Object.freeze({ files: prepared.files });
+  }
+
+  public async writeAll(
+    input: CheckConfigurationBatchWriteInput,
+  ): Promise<CheckConfigurationWriteResult> {
+    const prepared = await prepareConfigurationWrite(input);
 
     let directoryCreated = false;
-    if (!directory.exists) {
+    if (!prepared.directory.exists) {
       try {
-        await mkdir(directory.path, { mode: 0o700 });
+        await mkdir(prepared.directory.path, { mode: 0o700 });
         directoryCreated = true;
       } catch {
         throw storageFailure();
       }
     }
     try {
-      await publishAll([
-        ...(mergedEvidence.changed
-          ? [
-              {
-                targetPath: configPath,
-                contents: yaml(mergedEvidence.config),
-                existed: storedEvidence.exists,
-              },
-            ]
-          : []),
-        ...(mergedChecks.changed
-          ? [
-              {
-                targetPath: checksPath,
-                contents: yaml(mergedChecks.config),
-                existed: storedChecks.exists,
-              },
-            ]
-          : []),
-      ]);
+      await publishAll(prepared.publications);
     } catch (error: unknown) {
       if (directoryCreated) {
         try {
-          await rmdir(directory.path);
+          await rmdir(prepared.directory.path);
         } catch {
           throw storageFailure();
         }
@@ -446,18 +500,7 @@ export class AtomicCheckConfigWriter implements CheckConfigurationWriter {
     }
 
     return Object.freeze({
-      files: Object.freeze([
-        fileResult(
-          ".agent-review/config.yaml",
-          storedEvidence.exists,
-          mergedEvidence.changed,
-        ),
-        fileResult(
-          ".agent-review/checks.yaml",
-          storedChecks.exists,
-          mergedChecks.changed,
-        ),
-      ]),
+      files: prepared.files,
     });
   }
 }

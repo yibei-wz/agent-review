@@ -38,12 +38,31 @@ pnpm exec agent-review --help
 
 ## 2. Initialize a target repository
 
-The following example assumes that Agent Review source is located at `/path/to/agent-review` and the Git repository to review is located at `/path/to/target`:
+The following example assumes that a built or installed `agent-review` command is on the `PATH` visible to Codex and that the Git repository to review is located at `/path/to/target`:
 
 ```bash
-AGENT_REVIEW="node /path/to/agent-review/dist/cli/program.js"
+AGENT_REVIEW="agent-review"
 TARGET_REPOSITORY="/path/to/target"
 
+$AGENT_REVIEW --repository "$TARGET_REPOSITORY" setup
+```
+
+`setup` first inspects the repository without writing and displays a plan. After one confirmation, it creates:
+
+- `.agent-review/config.yaml`, `policies.yaml`, and `checks.yaml`;
+- generic, TypeScript, or Java Mechanical Packs selected from detected languages;
+- `.agents/skills/review-current-changes/SKILL.md`;
+- four `.codex/agents/product-*-reviewer.toml` profiles;
+- the Agent Review MCP registration in `.codex/config.toml`;
+- one final `doctor` check.
+
+The generated MCP registration invokes `agent-review`, so the built or installed CLI must be on the `PATH` visible to the Codex process before setup begins. No official npm registry package has been published yet; source and local-tarball validation do not make online npm installation available.
+
+The command does not run target-repository package scripts, builds, or tests, and it does not commit files. Existing Codex configuration not managed by Agent Review is preserved. Conflicts in managed files stop the operation before any write. Automation may use `setup --yes`, but a human must still review and commit the generated Mechanical configuration before a later trusted-baseline Review can execute its Preflight.
+
+If only the lower-level CLI configuration is needed without Codex integration, use:
+
+```bash
 $AGENT_REVIEW --repository "$TARGET_REPOSITORY" init
 $AGENT_REVIEW --repository "$TARGET_REPOSITORY" doctor --json
 ```
@@ -161,7 +180,7 @@ $AGENT_REVIEW --repository "$TARGET_REPOSITORY" prepare --scope commit --commit 
 
 ## 9. Codex MCP
 
-After building or installing the CLI, register it in the target repository's `.codex/config.toml`:
+The recommended path is to use `setup` from section 2 to install the MCP registration, Skill, and reviewers automatically. For manual integration, register the built or installed CLI in the target repository's `.codex/config.toml`:
 
 ```toml
 [mcp_servers.agent_review]

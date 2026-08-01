@@ -42,6 +42,11 @@ const PackExplanationSchema = z.object({
     }),
   }),
 });
+const SetupResultSchema = z.object({
+  activation: z.literal("PENDING_TRUSTED_BASELINE"),
+  applied: z.literal(true),
+  selectedPacks: z.array(z.string()),
+});
 
 function includePackageSource(source: string): boolean {
   const repositoryPath = relative(REPOSITORY_ROOT, source);
@@ -162,6 +167,8 @@ describe("packed agent-review package", () => {
       ]);
       expect(packagedFiles).toEqual(
         expect.arrayContaining([
+          "package/.agents/skills/review-current-changes/SKILL.md",
+          "package/.codex/agents/product-correctness-reviewer.toml",
           "package/README.md",
           "package/docs/mechanical-check-packs.md",
           "package/docs/protocol.md",
@@ -271,26 +278,55 @@ describe("packed agent-review package", () => {
         "typescript-core",
       ]);
 
-      for (const packId of ["generic-core", "typescript-core", "java-core"]) {
-        const initialized = await execa(
-          executable,
-          [
-            "--repository",
+      const setup = await execa(
+        executable,
+        ["--repository", repository, "--json", "setup", "--yes"],
+        {
+          cwd: repository,
+          env: commandEnvironment,
+          reject: false,
+          shell: false,
+        },
+      );
+      expect(setup.exitCode, setup.shortMessage).toBe(0);
+      expect(SetupResultSchema.parse(JSON.parse(setup.stdout))).toMatchObject({
+        activation: "PENDING_TRUSTED_BASELINE",
+        applied: true,
+        selectedPacks: ["generic-core", "java-core"],
+      });
+      await expect(
+        readFile(
+          join(
             repository,
-            "--json",
-            "init",
-            "--check-pack",
-            packId,
-          ],
-          {
-            cwd: repository,
-            env: commandEnvironment,
-            reject: false,
-            shell: false,
-          },
-        );
-        expect(initialized.exitCode, initialized.shortMessage).toBe(0);
-      }
+            ".agents",
+            "skills",
+            "review-current-changes",
+            "SKILL.md",
+          ),
+          "utf8",
+        ),
+      ).resolves.toContain("Review Current Changes");
+      await expect(
+        readFile(join(repository, ".codex", "config.toml"), "utf8"),
+      ).resolves.toContain('command = "agent-review"');
+      const additionalPack = await execa(
+        executable,
+        [
+          "--repository",
+          repository,
+          "--json",
+          "init",
+          "--check-pack",
+          "typescript-core",
+        ],
+        {
+          cwd: repository,
+          env: commandEnvironment,
+          reject: false,
+          shell: false,
+        },
+      );
+      expect(additionalPack.exitCode, additionalPack.shortMessage).toBe(0);
       await execa("git", ["add", "--all"], {
         cwd: repository,
         shell: false,
