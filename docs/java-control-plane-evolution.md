@@ -1,5 +1,7 @@
 # Future Java control-plane evolution
 
+> **中文摘要：** 本文只记录 V1 之后的架构方向，不代表已实现能力。TypeScript Edge Runtime 继续拥有本地 Git、进程执行、脱敏与本地存储；未来 Java Control Plane 可能负责远程任务、Policy 分发和中央存储。两者只能通过独立版本化 HTTPS/JSON 契约通信，不共享数据库，也不能把 V1 本地行为默认为分布式系统契约。
+
 This document records a post-V1 architecture direction. None of the remote components or endpoints below is implemented, advertised as available, or required to run Agent Review V1.
 
 ## Intended split

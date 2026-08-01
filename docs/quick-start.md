@@ -1,5 +1,7 @@
 # 快速开始
 
+[English](quick-start.en.md) · 中文
+
 本页从干净源码检出开始，完成一次不依赖 CRG 的最小 Review。Agent Review 当前没有发布到 npm；不要把下面的本地 tarball 步骤理解为已经发布。
 
 ## 1. 环境

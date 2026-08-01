@@ -1,5 +1,7 @@
 # Mechanical Check Packs
 
+> **中文摘要：** Mechanical Check Packs 是显式启用的 Preflight 扩展。它从 scope 对应的可信 Git 对象解析确定性 Plan，只运行允许列表命令 ID，并把六态结果与 Gate 写入 Review 1.1。缺少或禁用 `.agent-review/checks.yaml` 时，V1 流程保持不变。可信配置只控制 Plan 权限，不会让候选代码可信；对不可信代码应禁用 Mechanical Checks 或使用外部隔离环境。
+
 Mechanical Check Packs are an opt-in preflight extension to Agent Review. They resolve a deterministic Plan from trusted configuration, run only allowlisted command IDs through the existing runner, parse bounded results, and attach a six-state Mechanical snapshot and gate to Review protocol 1.1. With `.agent-review/checks.yaml` absent or disabled, Agent Review uses the unchanged V1 workflow.
 
 This release ships `generic-core`, `typescript-core`, and `java-core`. It does not implement every language: Python, Go, Spring-specific, remote, and organization-specific Packs remain future or operator-authored work.

@@ -1,20 +1,34 @@
 # Changelog
 
-本文件记录对外可观察的变化。版本遵循语义化版本原则；在首次公开发布前，条目仍可能调整。
+本文件记录对外可观察的变化，并为每个版本提供中英文摘要。版本遵循语义化版本原则。
+
+This file records externally observable changes with Chinese and English summaries. Versions follow Semantic Versioning.
 
 ## [Unreleased]
 
-### Public-readiness candidate
+### Documentation / 文档
 
-- 新增中英文项目入口、快速开始、完整审查流程和公开发布清单。
-- 补充社区、安全、Issue、Pull Request 和最小 CI 文件。
-- 补齐 npm 包的仓库、问题追踪、主页和关键词元数据。
-- 从当前树移除过期的 `agent-review-v1-kit.zip`；Git 历史未改写。
-- 许可证仍等待代码权属人工确认，因此本候选版本尚不构成公开发布授权。
+- 补齐核心用户路径、社区文件和 GitHub 模板的中英文入口，并为技术参考增加另一语言摘要。
+- Add Chinese and English entry points for core user journeys, community files, and GitHub templates, plus second-language summaries for technical references.
+- 更新安全报告说明，使其反映已启用的 GitHub Private vulnerability reporting。
+- Update security-reporting guidance to reflect enabled GitHub Private vulnerability reporting.
+
+## Public portfolio publication / 个人公开展示仓库发布 - 2026-08-01
+
+- 公开个人作品展示仓库，并保留独立的单根提交历史。
+- Publish the public portfolio repository with an independent single-root history.
+- 提供中英文项目入口、快速开始、审查流程、社区、安全、Issue、Pull Request 和最小 CI 文件。
+- Provide bilingual project entry points, onboarding, workflow, community, security, Issue, Pull Request, and minimal CI documentation.
+- 补齐仓库、问题追踪、主页和关键词元数据；不发布 npm 包。
+- Complete repository, issue-tracker, homepage, and keyword metadata without publishing the npm package.
+- 本仓库用于作品展示、技术交流和招聘评估，未采用开源许可证，也不授予开源使用权。
+- This repository is published for portfolio presentation, technical discussion, and recruitment evaluation; it has no open-source license and grants no open-source usage rights.
 
 ## [0.1.0] - 2026-07-29
 
-这是当前实现版本的日期，不代表仓库已经公开或 npm 包已经发布。
+这是当前实现版本的日期；公开仓库发布与 npm 包发布是不同事件，当前未执行 npm publish。
+
+This is the implementation version date. Public repository publication and npm package publication are separate events; `npm publish` has not been performed.
 
 ### Available
 
@@ -27,3 +41,4 @@
 ### Explicitly not included
 
 - 操作系统级沙箱、托管多租户服务、自动修复闭环和除 Codex 外的同等级宿主集成。
+- No operating-system sandbox, hosted multi-tenant service, automatic remediation loop, or equally tested non-Codex host integration.

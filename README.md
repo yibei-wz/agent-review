@@ -84,7 +84,7 @@ flowchart LR
 protocol <- domain <- application <- adapters/report <- delivery/composition
 ```
 
-详见 [架构说明](docs/architecture.md)。
+详见 [架构说明](docs/architecture.zh-CN.md)。
 
 ## 一次完整审查流程
 
@@ -221,7 +221,7 @@ Markdown 报告片段：
 6. warning `MECHANICAL_CHECKS_EXECUTE_UNSANDBOXED_CANDIDATE_CODE` 会显式暴露未隔离执行边界。
 7. 没有发现问题不代表代码绝对安全；Agent Review 辅助审查，不替代项目所有者的最终责任。
 
-完整威胁模型、路径边界、秘密脱敏保证和残余风险见 [安全模型](docs/security.md)。
+完整威胁模型、路径边界、秘密脱敏保证和残余风险见 [安全模型](docs/security.zh-CN.md)。
 
 ## 已知限制
 
@@ -271,12 +271,13 @@ Copyright © 2026 yibei-wz. All rights reserved.
 
 - [快速开始](docs/quick-start.md)
 - [审查工作流](docs/review-workflow.md)
-- [架构](docs/architecture.md)
+- [架构](docs/architecture.zh-CN.md)
 - [协议与 JSON Schema](docs/protocol.md)
-- [安全模型](docs/security.md)
+- [安全模型](docs/security.zh-CN.md)
 - [Mechanical Check Packs](docs/mechanical-check-packs.md)
 - [代码智能 Provider 契约](docs/provider-contract.md)
 - [Codex 集成](integrations/codex/README.md)
+- [双语文档索引](docs/README.md)
 - [英文版 README](README_EN.md)
 
 设计规格用于解释产品边界，不是新用户的上手入口；当前可用能力以上述 README、用户文档、实现和测试为准。

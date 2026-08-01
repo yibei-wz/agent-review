@@ -1,6 +1,6 @@
 # Protocol
 
-> 中文项目入口见 [README](../README.md)。本页只描述当前已实现且由运行时 Schema 与契约测试约束的协议。
+> **中文摘要：** 本页是当前协议的英文权威参考。Agent Review 使用 Zod 校验、语言无关的 JSON 对象；普通 V1 Review 保持 Bundle/Report 1.0 与旧 Role Context 形状，启用 Mechanical Checks 的 Review 使用显式的 Bundle、Role Context、Report 1.1。所有外部数据在边界校验前均视为 `unknown`，破坏性变化必须升级版本并提供迁移说明。
 
 Agent Review uses transport-neutral JSON objects validated by Zod. The unchanged V1 public objects carry:
 

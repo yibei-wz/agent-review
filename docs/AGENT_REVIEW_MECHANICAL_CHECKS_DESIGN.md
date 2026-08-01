@@ -1,5 +1,7 @@
 # Agent Review Mechanical Check Packs Design
 
+> **中文执行摘要：** 本历史设计记录定义 Mechanical Check Packs 阶段，而不是 V1 Task 18。该扩展在 Prepare 中从 scope 对应的可信 Git 基线解析 Pack Plan，复用既有安全命令执行器，产生六态 Mechanical 结果与阻塞 Gate，并通过显式 1.1 协议对象保持 V1 兼容。候选配置不能为自身授权，阻塞 Gate 不跳过四个产品 Reviewer 或最终报告，受控调用也不等于操作系统沙箱。当前行为以用户文档、版本化 Schema、实现和测试为准。
+
 - **Status:** Implemented design record
 - **Phase:** Mechanical Check Packs
 - **Task namespace:** `MC1`, `MC2`, ...; this phase is not V1 Task 18

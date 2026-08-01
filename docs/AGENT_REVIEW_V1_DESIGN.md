@@ -1,5 +1,7 @@
 # Agent Review V1 设计规格
 
+> **English executive summary:** This historical design record defines Agent Review V1 as a local-first, host-native review infrastructure rather than a coding agent or code-graph engine. It freezes Git changes into an immutable ReviewBundle, isolates correctness, security, architecture, and test reviewers, validates transport-neutral Schemas, runs only allowlisted Evidence commands, and stores traceable reports. TypeScript owns the local CLI/MCP runtime; CRG is replaceable and Basic fallback remains explicit. A future Java control plane is a separate post-V1 architecture direction. Current behavior is defined by the user documentation, versioned Schemas, implementation, and tests.
+
 **状态：** 可进入实现
 **目标版本：** V1 Local-first / Host-native Review
 **项目工作名：** `agent-review`

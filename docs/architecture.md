@@ -1,6 +1,8 @@
 # Architecture
 
-> 中文项目入口见 [README](../README.md)。本文描述当前已实现架构；未来 Java 控制面不属于当前运行时。
+English · [中文](architecture.zh-CN.md)
+
+This document describes the implemented architecture. A future Java control plane is not part of the current runtime.
 
 Agent Review V1 is a local process with two delivery surfaces: the `agent-review` CLI and a stdio MCP server. Both are thin adapters over the same application composition root and store review state inside the selected Git repository.
 

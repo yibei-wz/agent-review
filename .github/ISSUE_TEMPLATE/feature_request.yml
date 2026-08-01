@@ -1,5 +1,5 @@
-name: Feature request
-description: 提议一个有边界、可验证的能力。
+name: Feature request / 功能建议
+description: Propose a bounded, verifiable capability / 提议一个有边界、可验证的能力。
 title: "[Feature]: "
 labels:
   - enhancement
@@ -7,21 +7,21 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: 描述用户问题，不要只描述预设方案。
+      label: Problem / 问题
+      description: Describe the user problem, not only a preferred solution. / 描述用户问题，不要只描述预设方案。
     validations:
       required: true
   - type: textarea
     id: boundary
     attributes:
-      label: Proposed boundary
-      description: 包含显式不做的内容、信任边界和兼容性影响。
+      label: Proposed boundary / 建议边界
+      description: Include explicit exclusions, trust boundaries, and compatibility impact. / 包含显式不做的内容、信任边界和兼容性影响。
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance evidence
-      description: 什么测试、Schema 或可观察结果可以证明完成？
+      label: Acceptance evidence / 验收证据
+      description: Which tests, Schemas, or observable results would prove completion? / 什么测试、Schema 或可观察结果可以证明完成？
     validations:
       required: true

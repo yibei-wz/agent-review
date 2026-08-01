@@ -1,5 +1,7 @@
 # Code of Conduct
 
+[English](CODE_OF_CONDUCT_EN.md) · 中文
+
 我们希望项目讨论保持专业、具体并尊重参与者。
 
 ## 期望行为

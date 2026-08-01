@@ -1,5 +1,7 @@
 # Code-intelligence provider contract
 
+> **中文摘要：** 代码智能通过应用层拥有的 `CodeIntelligenceProvider` 端口提供可选增强。Provider 必须支持取消、校验外部数据、返回确定排序和仓库相对位置，并保留来源与 warning；不能为了 Prepare 执行仓库代码。Basic 始终可用且明确有限覆盖，CRG 失败时 `auto` 显式回退，`crg` 模式则失败。
+
 Code intelligence is optional enrichment behind the application-owned `CodeIntelligenceProvider` port:
 
 ```ts

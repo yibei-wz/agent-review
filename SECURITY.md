@@ -1,5 +1,7 @@
 # Security Policy
 
+[English](SECURITY_EN.md) · 中文
+
 ## 支持范围
 
 当前维护目标是 `main` 分支上的最新 `0.1.x` 代码。项目尚未承诺长期支持周期或补丁发布时间。
@@ -8,7 +10,7 @@
 
 不要在公开 Issue、Pull Request、Discussion、日志或示例中提交漏洞细节、可用凭证或真实客户数据。
 
-仓库转为 Public 前，所有者必须启用 GitHub Private vulnerability reporting，并通过仓库的 **Security → Report a vulnerability** 入口接收私密报告。在该入口尚未启用时，不应把仓库改为 Public；本文件不会虚构一个未经确认的安全邮箱。
+本仓库已启用 GitHub Private vulnerability reporting。请使用 **[Security → Report a vulnerability](https://github.com/yibei-wz/agent-review/security/advisories/new)** 私密提交安全报告；不要在公开 Issue、Pull Request 或 Discussion 中披露漏洞细节。本项目不提供未经确认的安全邮箱。
 
 报告建议包含：
 

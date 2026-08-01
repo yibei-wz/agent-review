@@ -1,5 +1,7 @@
 # Feedback and pre-arranged contributions
 
+[English](CONTRIBUTING_EN.md) · 中文
+
 感谢你关注 Agent Review。本仓库当前主要接受问题反馈和技术讨论，暂不接受未经事先沟通的代码贡献。提交 Issue 或 Pull Request 不代表获得复制、修改、分发、再许可或商业使用本项目的权利。
 
 如需提议代码修改，请先通过 Issue 与维护者确认范围和授权安排。以下开发要求仅适用于已事先确认的修改。

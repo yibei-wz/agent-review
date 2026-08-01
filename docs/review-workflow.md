@@ -1,5 +1,7 @@
 # 审查工作流
 
+[English](review-workflow.en.md) · 中文
+
 Agent Review 把宿主智能体的概率判断与确定性执行内核分开。宿主负责启动 Reviewer；内核负责冻结输入、投影上下文、校验数据、运行允许列表 Evidence 和生成报告。
 
 ## 生命周期
