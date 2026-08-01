@@ -1121,6 +1121,7 @@ async function runMechanicalScenario(
             definitionSource: "TRUSTED_EXECUTION_CONFIG",
             checkId: "trusted-check",
             commandId: "trusted-command",
+            mode: "blocking",
             applicabilitySource: "CANDIDATE_APPLICABILITY",
             applicable: true,
             availabilitySource: "TRUSTED_EXECUTION_CONFIG",
@@ -1128,6 +1129,9 @@ async function runMechanicalScenario(
             commandAllowlisted: true,
             executableAvailable: true,
             commandAvailable: true,
+            runnable: true,
+            inapplicabilityReasons: [],
+            nonRunnableReasons: [],
           },
         ],
         states: {
@@ -1137,6 +1141,12 @@ async function runMechanicalScenario(
             availabilitySource: "TRUSTED_EXECUTION_CONFIG",
             commandAvailable: true,
           },
+        },
+        summary: {
+          configured: 1,
+          applicable: 1,
+          runnable: 1,
+          unavailable: 0,
         },
       });
     },

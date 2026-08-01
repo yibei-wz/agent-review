@@ -3,7 +3,11 @@ import {
   MECHANICAL_CHECKS_EXECUTION_WARNING_CODE,
   MECHANICAL_CHECKS_EXECUTION_WARNING_MESSAGE,
 } from "./initialize-check-pack.js";
-import { computeMechanicalGate } from "../domain/mechanical-check-result.js";
+import {
+  computeMechanicalGate,
+  summarizeMechanicalCheckExecution,
+  type MechanicalCheckExecutionSummary,
+} from "../domain/mechanical-check-result.js";
 import {
   NonEmptyStringSchema,
   MechanicalRepositoryPathSchema,
@@ -40,6 +44,7 @@ export interface RunMechanicalChecksResult {
   readonly gate: MechanicalGate;
   readonly outcome: "REVIEW_COMPLETED" | "BLOCKED_BY_MECHANICAL_CHECKS";
   readonly reportPath: string;
+  readonly counts: MechanicalCheckExecutionSummary;
   readonly warning: {
     readonly code: typeof MECHANICAL_CHECKS_EXECUTION_WARNING_CODE;
     readonly message: string;
@@ -67,6 +72,12 @@ export async function runMechanicalChecks(
   const gate = mechanicalBundle.success
     ? mechanicalBundle.data.mechanicalChecks.gate
     : computeMechanicalGate([], false);
+  const counts = mechanicalBundle.success
+    ? summarizeMechanicalCheckExecution(
+        mechanicalBundle.data.mechanicalChecks.plan,
+        mechanicalBundle.data.mechanicalChecks.results,
+      )
+    : summarizeMechanicalCheckExecution([], []);
   const finalized = await dependencies.finalizeReview(prepared.reviewId);
   const report = StoredReviewReportSchema.parse(finalized.report);
   const reportPath = MechanicalRepositoryPathSchema.parse(
@@ -79,6 +90,7 @@ export async function runMechanicalChecks(
     outcome:
       report.schemaVersion === "1.1" ? report.outcome : "REVIEW_COMPLETED",
     reportPath,
+    counts,
     warning: Object.freeze({
       code: MECHANICAL_CHECKS_EXECUTION_WARNING_CODE,
       message: MECHANICAL_CHECKS_EXECUTION_WARNING_MESSAGE,

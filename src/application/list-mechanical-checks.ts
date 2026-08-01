@@ -419,6 +419,12 @@ export async function inspectMechanicalChecks(
           }),
           checks: Object.freeze([]),
           states: Object.freeze({}),
+          summary: Object.freeze({
+            configured: 0,
+            applicable: 0,
+            runnable: 0,
+            unavailable: 0,
+          }),
         });
   const nativePacks = repositoryNativeResolutionPacks(
     packs,

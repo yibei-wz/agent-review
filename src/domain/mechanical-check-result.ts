@@ -18,6 +18,15 @@ export type UnexecutedReason =
   | "COMMAND_NOT_ALLOWLISTED"
   | "EXECUTABLE_NOT_FOUND";
 
+export interface MechanicalCheckExecutionSummary {
+  readonly configured: number;
+  readonly applicable: number;
+  readonly runnable: number;
+  readonly executed: number;
+  readonly skipped: number;
+  readonly unavailable: number;
+}
+
 interface ResultClassification {
   readonly status: MechanicalCheckResult["status"];
   readonly reasonCode: string;
@@ -242,6 +251,16 @@ export function computeMechanicalGate(
         .map((result) => result.checkId),
     ),
   ].sort(compareText);
+  if (
+    blockingCheckIds.length === 0 &&
+    validatedResults.every((result) => result.evidenceIds.length === 0)
+  ) {
+    return MechanicalGateSchema.parse({
+      status: "NOT_RUN",
+      blockingCheckIds,
+      summary: "Mechanical Checks were enabled, but no check executed.",
+    });
+  }
   if (blockingCheckIds.length === 0) {
     return MechanicalGateSchema.parse({
       status: "CLEAR",
@@ -254,5 +273,31 @@ export function computeMechanicalGate(
     status: "BLOCKED",
     blockingCheckIds,
     summary: `${String(count)} Mechanical Check${count === 1 ? "" : "s"} ${count === 1 ? "blocks" : "block"} completion.`,
+  });
+}
+
+export function summarizeMechanicalCheckExecution(
+  plan: readonly ResolvedCheckPlanEntry[],
+  results: readonly MechanicalCheckResult[],
+): MechanicalCheckExecutionSummary {
+  const validatedPlan = plan.map((entry) =>
+    ResolvedCheckPlanEntrySchema.parse(entry),
+  );
+  const validatedResults = results.map((result) =>
+    MechanicalCheckResultSchema.parse(result),
+  );
+  return Object.freeze({
+    configured: validatedPlan.length,
+    applicable: validatedPlan.filter((entry) => entry.applicable).length,
+    runnable: validatedPlan.filter(
+      (entry) =>
+        entry.mode !== "off" && entry.applicable && entry.commandAvailable,
+    ).length,
+    executed: validatedResults.filter((result) => result.evidenceIds.length > 0)
+      .length,
+    skipped: validatedResults.filter((result) => result.status === "SKIPPED")
+      .length,
+    unavailable: validatedPlan.filter((entry) => !entry.commandAvailable)
+      .length,
   });
 }

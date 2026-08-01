@@ -839,8 +839,9 @@ Stable reason codes distinguish, for example:
 
 The Mechanical gate is:
 
-- `NOT_RUN` when Mechanical Checks are disabled;
-- `CLEAR` when no blocking condition exists;
+- `NOT_RUN` when Mechanical Checks are disabled, or when they are enabled but
+  no check executes and no blocking condition exists;
+- `CLEAR` when at least one check executes and no blocking condition exists;
 - `BLOCKED` when at least one blocking condition exists.
 
 A blocking condition is:
@@ -853,6 +854,13 @@ A blocking condition is:
 `SKIPPED` because a check is `off` or not applicable does not block. Validation
 ensures that an applicable required/blocking missing tool is `UNAVAILABLE`, not
 `SKIPPED`.
+
+Blocking conditions take precedence over the zero-execution `NOT_RUN` fallback.
+When an enabled Plan produces no execution evidence, the Bundle and Report also
+record the stable `NO_EXECUTED_MECHANICAL_CHECKS` warning, and CLI/Markdown
+output exposes configured, applicable, runnable, executed, skipped, and
+unavailable counts. Zero execution must not be presented as an unqualified
+successful pass.
 
 Advisory `FAIL` appears in Role Context and Report but does not block.
 
@@ -1199,6 +1207,7 @@ deferred, while the framework must accept those future language IDs.
 | Command cannot execute safely                              | `ERROR`; retain redacted Evidence when available.                                                                                 |
 | Required parser output absent/malformed                    | `ERROR`; retain command Evidence; never PASS.                                                                                     |
 | Check not applicable to frozen changes                     | `SKIPPED/NOT_APPLICABLE`; does not block.                                                                                         |
+| Enabled Plan has no executed check and no blocker          | Gate is `NOT_RUN`; emit `NO_EXECUTED_MECHANICAL_CHECKS` and expose execution counts.                                              |
 | Invalid Pack/config/conflict                               | Preparation or `checks validate` fails before execution.                                                                          |
 | Parser diagnostic path escapes repository                  | Drop diagnostic, add warning; fail the check if the parser contract cannot produce trustworthy output.                            |
 | Workspace changes during preflight                         | Fail preparation; publish no mismatched Bundle.                                                                                   |

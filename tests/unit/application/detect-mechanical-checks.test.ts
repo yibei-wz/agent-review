@@ -139,6 +139,7 @@ describe("detectMechanicalChecks", () => {
         definitionSource: "TRUSTED_EXECUTION_CONFIG",
         checkId: "available",
         commandId: "available",
+        mode: "advisory",
         applicabilitySource: "CANDIDATE_APPLICABILITY",
         applicable: true,
         availabilitySource: "TRUSTED_EXECUTION_CONFIG",
@@ -146,11 +147,15 @@ describe("detectMechanicalChecks", () => {
         commandAllowlisted: true,
         executableAvailable: true,
         commandAvailable: true,
+        runnable: true,
+        inapplicabilityReasons: [],
+        nonRunnableReasons: [],
       },
       {
         definitionSource: "TRUSTED_EXECUTION_CONFIG",
         checkId: "missing-executable",
         commandId: "missing-executable",
+        mode: "advisory",
         applicabilitySource: "CANDIDATE_APPLICABILITY",
         applicable: true,
         availabilitySource: "TRUSTED_EXECUTION_CONFIG",
@@ -158,11 +163,20 @@ describe("detectMechanicalChecks", () => {
         commandAllowlisted: true,
         executableAvailable: false,
         commandAvailable: false,
+        runnable: false,
+        inapplicabilityReasons: [],
+        nonRunnableReasons: [
+          {
+            code: "EXECUTABLE_NOT_FOUND",
+            commandId: "missing-executable",
+          },
+        ],
       },
       {
         definitionSource: "TRUSTED_EXECUTION_CONFIG",
         checkId: "not-allowlisted",
         commandId: "not-allowlisted",
+        mode: "advisory",
         applicabilitySource: "CANDIDATE_APPLICABILITY",
         applicable: true,
         availabilitySource: "TRUSTED_EXECUTION_CONFIG",
@@ -170,8 +184,22 @@ describe("detectMechanicalChecks", () => {
         commandAllowlisted: false,
         executableAvailable: false,
         commandAvailable: false,
+        runnable: false,
+        inapplicabilityReasons: [],
+        nonRunnableReasons: [
+          {
+            code: "COMMAND_NOT_ALLOWLISTED",
+            commandId: "not-allowlisted",
+          },
+        ],
       },
     ]);
+    expect(result.summary).toEqual({
+      configured: 3,
+      applicable: 3,
+      runnable: 1,
+      unavailable: 2,
+    });
     expect(calls).toEqual(["available-tool", "missing-tool"]);
     expect(result.states).toEqual({
       available: {
@@ -261,6 +289,147 @@ describe("detectMechanicalChecks", () => {
     expect(result.checks[0]).toMatchObject({
       applicable: false,
       availability: "AVAILABLE",
+    });
+  });
+
+  it("explains why nested Maven changes have zero runnable wrapper checks", async () => {
+    const calls: string[] = [];
+    const result = await detectMechanicalChecks(
+      {
+        repositoryRoot: REPOSITORY_ROOT,
+        changedPaths: ["app/test/src/main/java/example/App.java"],
+        trustedChecks: [
+          check("java-test", "java-test", {
+            language: "java",
+            applicability: {
+              scope: "changed-files",
+              globs: ["src/**/*.java"],
+              requiresFiles: ["mvnw", "pom.xml"],
+            },
+          }),
+          check("java-gradle-test", "java-gradle-test", {
+            language: "java",
+            applicability: {
+              scope: "changed-files",
+              globs: ["src/**/*.java"],
+              requiresFiles: ["gradlew"],
+            },
+          }),
+        ],
+        trustedEvidenceConfig: config([
+          { id: "java-test", command: "./mvnw" },
+          { id: "java-gradle-test", command: "./gradlew" },
+        ]),
+      },
+      {
+        detector: detector(
+          detection({
+            languages: ["java"],
+            repositoryPaths: [
+              "app/test/pom.xml",
+              "app/test/src/main/java/example/App.java",
+              "pom.xml",
+            ],
+            markers: [
+              {
+                source: "CANDIDATE_APPLICABILITY",
+                kind: "maven-pom",
+                path: "pom.xml",
+              },
+              {
+                source: "CANDIDATE_APPLICABILITY",
+                kind: "maven-pom",
+                path: "app/test/pom.xml",
+              },
+            ],
+            nativeCapabilities: [],
+          }),
+        ),
+        executableResolver: resolver(
+          { "./mvnw": undefined, "./gradlew": undefined },
+          calls,
+        ),
+      },
+    );
+
+    expect(result.summary).toEqual({
+      configured: 2,
+      applicable: 0,
+      runnable: 0,
+      unavailable: 2,
+    });
+    expect(result.checks).toEqual([
+      expect.objectContaining({
+        checkId: "java-gradle-test",
+        applicable: false,
+        availability: "EXECUTABLE_NOT_FOUND",
+        inapplicabilityReasons: [
+          {
+            code: "CHANGED_PATHS_NOT_MATCHED",
+            globs: ["src/**/*.java"],
+          },
+          {
+            code: "REQUIRED_FILES_MISSING",
+            paths: ["gradlew"],
+          },
+        ],
+      }),
+      expect.objectContaining({
+        checkId: "java-test",
+        applicable: false,
+        availability: "EXECUTABLE_NOT_FOUND",
+        inapplicabilityReasons: [
+          {
+            code: "CHANGED_PATHS_NOT_MATCHED",
+            globs: ["src/**/*.java"],
+          },
+          {
+            code: "REQUIRED_FILES_MISSING",
+            paths: ["mvnw"],
+          },
+        ],
+      }),
+    ]);
+    expect(calls).toEqual(["./gradlew", "./mvnw"]);
+  });
+
+  it("explains that an applicable available check is not runnable when its mode is off", async () => {
+    const calls: string[] = [];
+    const result = await detectMechanicalChecks(
+      {
+        repositoryRoot: REPOSITORY_ROOT,
+        changedPaths: ["src/index.ts"],
+        trustedChecks: [
+          check("disabled-check", "disabled-command", {
+            mode: "off",
+            required: false,
+          }),
+        ],
+        trustedEvidenceConfig: config([
+          { id: "disabled-command", command: "available-tool" },
+        ]),
+      },
+      {
+        detector: detector(detection()),
+        executableResolver: resolver(
+          { "available-tool": "/bin/available-tool" },
+          calls,
+        ),
+      },
+    );
+
+    expect(result.checks[0]).toMatchObject({
+      mode: "off",
+      applicable: true,
+      availability: "AVAILABLE",
+      runnable: false,
+      nonRunnableReasons: [{ code: "MODE_OFF" }],
+    });
+    expect(result.summary).toEqual({
+      configured: 1,
+      applicable: 1,
+      runnable: 0,
+      unavailable: 0,
     });
   });
 

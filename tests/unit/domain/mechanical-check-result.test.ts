@@ -4,6 +4,7 @@ import {
   classifyExecutedCheck,
   classifyUnexecutedCheck,
   computeMechanicalGate,
+  summarizeMechanicalCheckExecution,
   type UnexecutedReason,
 } from "../../../src/domain/mechanical-check-result.js";
 import { DomainError } from "../../../src/domain/errors.js";
@@ -177,9 +178,17 @@ function expectInvalidResult(action: () => unknown): void {
 
 function expectEnabledGate(
   classified: MechanicalCheckResult,
-  expectedStatus: "CLEAR" | "BLOCKED",
+  expectedStatus: "NOT_RUN" | "CLEAR" | "BLOCKED",
 ): void {
   const gate = computeMechanicalGate([classified], true);
+  if (expectedStatus === "NOT_RUN") {
+    expect(gate).toEqual({
+      status: "NOT_RUN",
+      blockingCheckIds: [],
+      summary: "Mechanical Checks were enabled, but no check executed.",
+    });
+    return;
+  }
   if (expectedStatus === "CLEAR") {
     expect(gate).toEqual({
       status: "CLEAR",
@@ -461,7 +470,7 @@ describe("classifyUnexecutedCheck", () => {
       );
       expectEnabledGate(
         classified,
-        status === "UNAVAILABLE" ? "BLOCKED" : "CLEAR",
+        status === "UNAVAILABLE" ? "BLOCKED" : "NOT_RUN",
       );
     },
   );
@@ -720,8 +729,40 @@ describe("computeMechanicalGate", () => {
     });
   });
 
-  it.each(["UNAVAILABLE", "TIMEOUT", "ERROR"] as const)(
-    "keeps an optional advisory %s result clear",
+  it("returns NOT_RUN when enabled checks produce no execution evidence", () => {
+    expect(
+      computeMechanicalGate(
+        [
+          result("not-applicable", "SKIPPED", {
+            applicable: false,
+            commandAvailable: false,
+          }),
+          result("optional-unavailable", "SKIPPED", {
+            applicable: true,
+            commandAvailable: false,
+          }),
+        ],
+        true,
+      ),
+    ).toEqual({
+      status: "NOT_RUN",
+      blockingCheckIds: [],
+      summary: "Mechanical Checks were enabled, but no check executed.",
+    });
+  });
+
+  it.each(["UNAVAILABLE"] as const)(
+    "keeps an unexecuted optional advisory %s result not run",
+    (status) => {
+      expectEnabledGate(
+        result(`optional-${status.toLowerCase()}`, status),
+        "NOT_RUN",
+      );
+    },
+  );
+
+  it.each(["TIMEOUT", "ERROR"] as const)(
+    "keeps an executed optional advisory %s result clear",
     (status) => {
       expectEnabledGate(
         result(`optional-${status.toLowerCase()}`, status),
@@ -791,6 +832,44 @@ describe("computeMechanicalGate", () => {
       status: "BLOCKED",
       blockingCheckIds: ["a-check", "z-check"],
       summary: "2 Mechanical Checks block completion.",
+    });
+  });
+});
+
+describe("summarizeMechanicalCheckExecution", () => {
+  it("reports plan eligibility and execution outcomes as separate counts", () => {
+    const plan = [
+      planEntry({ checkId: "executed" }),
+      planEntry({
+        checkId: "not-applicable",
+        applicable: false,
+        commandAvailable: false,
+      }),
+      planEntry({
+        checkId: "required-unavailable",
+        required: true,
+        commandAvailable: false,
+      }),
+    ];
+    const results = [
+      result("executed", "PASS"),
+      result("not-applicable", "SKIPPED", {
+        applicable: false,
+        commandAvailable: false,
+      }),
+      result("required-unavailable", "UNAVAILABLE", {
+        required: true,
+        commandAvailable: false,
+      }),
+    ];
+
+    expect(summarizeMechanicalCheckExecution(plan, results)).toEqual({
+      configured: 3,
+      applicable: 2,
+      runnable: 1,
+      executed: 1,
+      skipped: 1,
+      unavailable: 2,
     });
   });
 });

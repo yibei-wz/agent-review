@@ -34,10 +34,34 @@ export interface DetectMechanicalChecksDependencies {
 export type MechanicalCommandAvailability =
   "COMMAND_NOT_ALLOWLISTED" | "EXECUTABLE_NOT_FOUND" | "AVAILABLE";
 
+export type MechanicalInapplicabilityReason =
+  | {
+      readonly code: "LANGUAGE_NOT_DETECTED";
+      readonly language: string;
+    }
+  | {
+      readonly code:
+        "CHANGED_PATHS_NOT_MATCHED" | "REPOSITORY_PATHS_NOT_MATCHED";
+      readonly globs: readonly string[];
+    }
+  | {
+      readonly code: "REQUIRED_FILES_MISSING";
+      readonly paths: readonly string[];
+    };
+
+export type MechanicalNonRunnableReason =
+  | MechanicalInapplicabilityReason
+  | { readonly code: "MODE_OFF" }
+  | {
+      readonly code: "COMMAND_NOT_ALLOWLISTED" | "EXECUTABLE_NOT_FOUND";
+      readonly commandId: string;
+    };
+
 export interface TrustedMechanicalCheckDetection {
   readonly definitionSource: "TRUSTED_EXECUTION_CONFIG";
   readonly checkId: string;
   readonly commandId: string;
+  readonly mode: CheckDefinition["mode"];
   readonly applicabilitySource: "CANDIDATE_APPLICABILITY";
   readonly applicable: boolean;
   readonly availabilitySource: "TRUSTED_EXECUTION_CONFIG";
@@ -45,6 +69,9 @@ export interface TrustedMechanicalCheckDetection {
   readonly commandAllowlisted: boolean;
   readonly executableAvailable: boolean;
   readonly commandAvailable: boolean;
+  readonly runnable: boolean;
+  readonly inapplicabilityReasons: readonly MechanicalInapplicabilityReason[];
+  readonly nonRunnableReasons: readonly MechanicalNonRunnableReason[];
 }
 
 export interface MechanicalCheckDetectionState {
@@ -58,6 +85,12 @@ export interface MechanicalCheckDetectionResult {
   readonly detection: RepositoryDetection;
   readonly checks: readonly TrustedMechanicalCheckDetection[];
   readonly states: Readonly<Record<string, MechanicalCheckDetectionState>>;
+  readonly summary: {
+    readonly configured: number;
+    readonly applicable: number;
+    readonly runnable: number;
+    readonly unavailable: number;
+  };
 }
 
 export class InvalidMechanicalCheckDetectionInputError extends Error {
@@ -267,24 +300,77 @@ export function repositoryNativeResolutionPacks(
   return Object.freeze(nativePacks);
 }
 
-function checkApplicable(
+function checkApplicability(
   check: CheckDefinition,
   detection: RepositoryDetection,
   changedPaths: readonly string[],
-): boolean {
+): {
+  readonly applicable: boolean;
+  readonly reasons: readonly MechanicalInapplicabilityReason[];
+} {
+  const reasons: MechanicalInapplicabilityReason[] = [];
   if (!detection.languages.includes(check.language)) {
-    return false;
+    reasons.push(
+      Object.freeze({
+        code: "LANGUAGE_NOT_DETECTED",
+        language: check.language,
+      }),
+    );
   }
   const candidatePaths =
     check.applicability.scope === "changed-files"
       ? changedPaths
       : detection.repositoryPaths;
   if (!matchesAnyPath(check.applicability.globs, candidatePaths)) {
-    return false;
+    reasons.push(
+      Object.freeze({
+        code:
+          check.applicability.scope === "changed-files"
+            ? "CHANGED_PATHS_NOT_MATCHED"
+            : "REPOSITORY_PATHS_NOT_MATCHED",
+        globs: Object.freeze([...check.applicability.globs]),
+      }),
+    );
   }
-  return (check.applicability.requiresFiles ?? []).every((requiredPath) =>
-    matchesAnyPath([requiredPath], detection.repositoryPaths),
-  );
+  const missingRequiredFiles = (check.applicability.requiresFiles ?? [])
+    .filter(
+      (requiredPath) =>
+        !matchesAnyPath([requiredPath], detection.repositoryPaths),
+    )
+    .sort(compareText);
+  if (missingRequiredFiles.length > 0) {
+    reasons.push(
+      Object.freeze({
+        code: "REQUIRED_FILES_MISSING",
+        paths: Object.freeze(missingRequiredFiles),
+      }),
+    );
+  }
+  return Object.freeze({
+    applicable: reasons.length === 0,
+    reasons: Object.freeze(reasons),
+  });
+}
+
+function detectionSummary(
+  checks: readonly TrustedMechanicalCheckDetection[],
+): MechanicalCheckDetectionResult["summary"] {
+  return Object.freeze({
+    configured: checks.length,
+    applicable: checks.filter((check) => check.applicable).length,
+    runnable: checks.filter((check) => check.runnable).length,
+    unavailable: checks.filter((check) => check.availability !== "AVAILABLE")
+      .length,
+  });
+}
+
+function commandAvailabilityReason(
+  availability: MechanicalCommandAvailability,
+  commandId: string,
+): MechanicalNonRunnableReason | undefined {
+  return availability === "AVAILABLE"
+    ? undefined
+    : Object.freeze({ code: availability, commandId });
 }
 
 function validatedInput(input: DetectMechanicalChecksInput): {
@@ -368,7 +454,7 @@ export async function detectMechanicalChecks(
   const states: Record<string, MechanicalCheckDetectionState> = {};
 
   for (const check of validated.checks) {
-    const applicable = checkApplicable(
+    const applicability = checkApplicability(
       check,
       detection,
       validated.changedPaths,
@@ -387,23 +473,40 @@ export async function detectMechanicalChecks(
       availability = executableAvailable ? "AVAILABLE" : "EXECUTABLE_NOT_FOUND";
     }
     const commandAvailable = command !== undefined && executableAvailable;
+    const runnable =
+      check.mode !== "off" && applicability.applicable && commandAvailable;
+    const availabilityReason = commandAvailabilityReason(
+      availability,
+      check.commandId,
+    );
+    const nonRunnableReasons: MechanicalNonRunnableReason[] = [
+      ...(check.mode === "off"
+        ? [Object.freeze({ code: "MODE_OFF" as const })]
+        : []),
+      ...applicability.reasons,
+      ...(availabilityReason === undefined ? [] : [availabilityReason]),
+    ];
     checks.push(
       Object.freeze({
         definitionSource: "TRUSTED_EXECUTION_CONFIG",
         checkId: check.checkId,
         commandId: check.commandId,
+        mode: check.mode,
         applicabilitySource: "CANDIDATE_APPLICABILITY",
-        applicable,
+        applicable: applicability.applicable,
         availabilitySource: "TRUSTED_EXECUTION_CONFIG",
         availability,
         commandAllowlisted: command !== undefined,
         executableAvailable,
         commandAvailable,
+        runnable,
+        inapplicabilityReasons: applicability.reasons,
+        nonRunnableReasons: Object.freeze(nonRunnableReasons),
       }),
     );
     states[check.checkId] = Object.freeze({
       applicabilitySource: "CANDIDATE_APPLICABILITY",
-      applicable,
+      applicable: applicability.applicable,
       availabilitySource: "TRUSTED_EXECUTION_CONFIG",
       commandAvailable,
     });
@@ -413,5 +516,6 @@ export async function detectMechanicalChecks(
     detection,
     checks: Object.freeze(checks),
     states: Object.freeze(states),
+    summary: detectionSummary(checks),
   });
 }
