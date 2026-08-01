@@ -4,6 +4,10 @@ import {
   MECHANICAL_CHECKS_EXECUTION_WARNING_CODE,
   MECHANICAL_CHECKS_EXECUTION_WARNING_MESSAGE,
 } from "../../application/initialize-check-pack.js";
+import type {
+  MechanicalNonRunnableReason,
+  TrustedMechanicalCheckDetection,
+} from "../../application/detect-mechanical-checks.js";
 import type { CliCommandContext } from "../output.js";
 
 export const MECHANICAL_CHECKS_BLOCKED_EXIT_CODE = 3;
@@ -27,6 +31,38 @@ function writeExecutionWarning(context: CliCommandContext): void {
       },
     },
     `Warning [${MECHANICAL_CHECKS_EXECUTION_WARNING_CODE}]: ${MECHANICAL_CHECKS_EXECUTION_WARNING_MESSAGE}`,
+  );
+}
+
+function formatDetectionReason(
+  checkId: string,
+  reason: MechanicalNonRunnableReason,
+): string {
+  switch (reason.code) {
+    case "MODE_OFF":
+      return `${checkId}: mode is off`;
+    case "LANGUAGE_NOT_DETECTED":
+      return `${checkId}: language not detected: ${reason.language}`;
+    case "CHANGED_PATHS_NOT_MATCHED":
+      return `${checkId}: changed paths do not match ${reason.globs.join(", ")}`;
+    case "REPOSITORY_PATHS_NOT_MATCHED":
+      return `${checkId}: repository paths do not match ${reason.globs.join(", ")}`;
+    case "REQUIRED_FILES_MISSING":
+      return `${checkId}: required files missing: ${reason.paths.join(", ")}`;
+    case "COMMAND_NOT_ALLOWLISTED":
+      return `${checkId}: command ${reason.commandId} is not allowlisted`;
+    case "EXECUTABLE_NOT_FOUND":
+      return `${checkId}: executable for command ${reason.commandId} not found`;
+  }
+}
+
+function detectionReasons(
+  checks: readonly TrustedMechanicalCheckDetection[],
+): readonly string[] {
+  return checks.flatMap((check) =>
+    check.nonRunnableReasons.map((reason) =>
+      formatDetectionReason(check.checkId, reason),
+    ),
   );
 }
 
@@ -59,11 +95,12 @@ export function createChecksCommand(context: CliCommandContext): Command {
       const result = await context
         .application()
         .detectMechanicalChecks(context.signal);
+      const reasons = detectionReasons(result.checks);
       context
         .output()
         .data(
           result,
-          `Detected ${String(result.checks.length)} trusted Mechanical Check(s); no commands executed.`,
+          `Detected ${String(result.summary.configured)} trusted Mechanical Check(s): ${String(result.summary.applicable)} applicable, ${String(result.summary.runnable)} runnable, ${String(result.summary.unavailable)} unavailable; no commands executed.${reasons.length === 0 ? "" : `\n${reasons.map((reason) => `- ${reason}`).join("\n")}`}`,
         );
     });
 
@@ -114,7 +151,7 @@ export function createChecksCommand(context: CliCommandContext): Command {
         .output()
         .data(
           result,
-          `Mechanical Check review ${result.reviewId} finished with gate ${result.gate.status}.`,
+          `Mechanical Check review ${result.reviewId} finished with gate ${result.gate.status}: ${String(result.counts.applicable)} applicable, ${String(result.counts.runnable)} runnable, ${String(result.counts.executed)} executed, ${String(result.counts.skipped)} skipped, ${String(result.counts.unavailable)} unavailable.`,
         );
       if (result.gate.status === "BLOCKED") {
         throw new CliStatusError(MECHANICAL_CHECKS_BLOCKED_EXIT_CODE);

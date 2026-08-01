@@ -135,6 +135,9 @@ export interface MechanicalChecksDetectionResult {
   >["detection"];
   readonly checks: Awaited<ReturnType<typeof detectMechanicalChecks>>["checks"];
   readonly states: Awaited<ReturnType<typeof detectMechanicalChecks>>["states"];
+  readonly summary: Awaited<
+    ReturnType<typeof detectMechanicalChecks>
+  >["summary"];
   readonly candidateConfigValidation: Awaited<
     ReturnType<typeof validateCandidateExecutionConfig>
   >;

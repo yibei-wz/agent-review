@@ -8,6 +8,7 @@ import {
   type SymbolLocation,
 } from "../protocol/index.js";
 import { associateMechanicalEvidence } from "../domain/mechanical-evidence-association.js";
+import { summarizeMechanicalCheckExecution } from "../domain/mechanical-check-result.js";
 
 const INLINE_MARKDOWN_META = [
   "\\",
@@ -178,6 +179,10 @@ function renderMechanicalChecks(report: StoredReviewReport): readonly string[] {
     return [];
   }
   const snapshot = report.mechanicalChecks;
+  const counts = summarizeMechanicalCheckExecution(
+    snapshot.plan,
+    snapshot.results,
+  );
   const contentHashes = snapshot.trustedExecutionConfig.contentHashes;
   const candidateValidation =
     snapshot.candidateConfigWarnings.length === 0
@@ -229,6 +234,12 @@ function renderMechanicalChecks(report: StoredReviewReport): readonly string[] {
     `- Outcome: ${inline(report.outcome)}`,
     `- Gate: ${snapshot.gate.status}`,
     `- Gate summary: ${inline(snapshot.gate.summary)}`,
+    `- Configured checks: ${String(counts.configured)}`,
+    `- Applicable checks: ${String(counts.applicable)}`,
+    `- Runnable checks: ${String(counts.runnable)}`,
+    `- Executed checks: ${String(counts.executed)}`,
+    `- Skipped checks: ${String(counts.skipped)}`,
+    `- Unavailable checks: ${String(counts.unavailable)}`,
     `- Blocking check IDs: ${
       snapshot.gate.blockingCheckIds.length === 0
         ? "None"

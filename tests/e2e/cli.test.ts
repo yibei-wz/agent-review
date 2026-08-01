@@ -709,6 +709,7 @@ describe("agent-review CLI", () => {
           "checks",
           "detection",
           "states",
+          "summary",
           "trustedCommit",
         ],
       },
@@ -795,6 +796,7 @@ describe("agent-review CLI", () => {
     expect(result.stdout).not.toContain("\u001b[");
     const output = parseJsonObject(result.stdout);
     expect(Object.keys(output).sort()).toEqual([
+      "counts",
       "gate",
       "outcome",
       "reportPath",
@@ -802,6 +804,14 @@ describe("agent-review CLI", () => {
       "snapshotHash",
       "warning",
     ]);
+    expect(output["counts"]).toEqual({
+      configured: 1,
+      applicable: 1,
+      runnable: 1,
+      executed: 1,
+      skipped: 0,
+      unavailable: 0,
+    });
     expect(output["gate"]).toEqual(
       expect.objectContaining({ status: "CLEAR", blockingCheckIds: [] }),
     );

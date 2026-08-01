@@ -5,6 +5,7 @@ import {
   type ResolutionOverride,
   type ResolutionPack,
 } from "../domain/mechanical-check-plan.js";
+import { summarizeMechanicalCheckExecution } from "../domain/mechanical-check-result.js";
 import { DomainError } from "../domain/errors.js";
 import {
   computeSnapshotHash,
@@ -714,6 +715,26 @@ export async function prepareReview(
     );
     signal.throwIfAborted();
     preflightEvidence = preflight.evidence;
+    const executionSummary = summarizeMechanicalCheckExecution(
+      plan.entries,
+      preflight.results,
+    );
+    const mechanicalWarnings =
+      executionSummary.executed === 0
+        ? [
+            ReviewWarningSchema.parse({
+              code: "NO_EXECUTED_MECHANICAL_CHECKS",
+              message:
+                "Mechanical Checks were enabled, but no check executed; inspect applicability and command availability.",
+              details: Object.fromEntries(
+                Object.entries(executionSummary).map(([key, value]) => [
+                  key,
+                  String(value),
+                ]),
+              ),
+            }),
+          ]
+        : [];
     mechanicalChecks = MechanicalCheckSnapshotSchema.parse({
       schemaVersion: "1.0",
       plan: plan.entries,
@@ -721,7 +742,7 @@ export async function prepareReview(
       gate: preflight.gate,
       trustedExecutionConfig: plan.trustedExecutionConfig,
       candidateConfigWarnings,
-      warnings: [],
+      warnings: mechanicalWarnings,
     });
   }
 

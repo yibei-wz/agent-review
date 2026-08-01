@@ -1,4 +1,11 @@
-import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  chmod,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +29,28 @@ const FIXTURE_SCRIPT = fileURLToPath(
 const TSX_IMPORT = import.meta.resolve("tsx");
 const temporaryDirectories: string[] = [];
 const ReviewReferenceSchema = z.object({ reviewId: z.string().min(1) });
+const MechanicalCountsSchema = z.object({
+  configured: z.number().int().nonnegative(),
+  applicable: z.number().int().nonnegative(),
+  runnable: z.number().int().nonnegative(),
+  executed: z.number().int().nonnegative(),
+  skipped: z.number().int().nonnegative(),
+  unavailable: z.number().int().nonnegative(),
+});
+const InapplicabilityReasonSchema = z.discriminatedUnion("code", [
+  z.object({
+    code: z.literal("LANGUAGE_NOT_DETECTED"),
+    language: z.string(),
+  }),
+  z.object({
+    code: z.enum(["CHANGED_PATHS_NOT_MATCHED", "REPOSITORY_PATHS_NOT_MATCHED"]),
+    globs: z.array(z.string()),
+  }),
+  z.object({
+    code: z.literal("REQUIRED_FILES_MISSING"),
+    paths: z.array(z.string()),
+  }),
+]);
 
 async function createFixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "agent-review-java-pack-"));
@@ -69,13 +98,17 @@ async function installFakeWrapper(
   await chmod(executable, 0o755);
 }
 
-async function runCli(root: string, args: readonly string[]) {
+async function runCli(
+  root: string,
+  args: readonly string[],
+  env: Readonly<NodeJS.ProcessEnv> = process.env,
+) {
   return execa(
     process.execPath,
     ["--import", TSX_IMPORT, CLI_SOURCE, "--repository", root, ...args],
     {
       cwd: root,
-      env: { ...process.env, NO_COLOR: "1" },
+      env: { ...env, NO_COLOR: "1" },
       reject: false,
       shell: false,
     },
@@ -161,6 +194,160 @@ describe("packaged Java Mechanical Checks", () => {
       expect(config).toContain("--offline");
       expect(config).toContain("command: ./mvnw");
       expect(config).not.toMatch(/\b(?:install|update|fetch|download)\b/iu);
+    },
+  );
+
+  it(
+    "reports nested Maven changes with no wrapper as not run without using system Maven",
+    { timeout: 30_000 },
+    async () => {
+      const root = await createFixture();
+      const nestedJava = "app/test/src/main/java/example/App.java";
+      const nestedPom = "app/test/pom.xml";
+      const systemBin = join(root, "system-bin");
+      const systemMavenMarker = join(root, "system-maven.marker");
+      await mkdir(join(root, "app/test/src/main/java/example"), {
+        recursive: true,
+      });
+      await mkdir(systemBin, { recursive: true });
+      await writeFile(
+        join(root, nestedPom),
+        "<project><modelVersion>4.0.0</modelVersion><artifactId>nested</artifactId></project>\n",
+        "utf8",
+      );
+      await writeFile(
+        join(root, nestedJava),
+        "package example;\npublic final class App {}\n",
+        "utf8",
+      );
+      await writeFile(
+        join(systemBin, "mvn"),
+        `#!/bin/sh\nprintf '%s' invoked > ${JSON.stringify(systemMavenMarker)}\n`,
+        "utf8",
+      );
+      await chmod(join(systemBin, "mvn"), 0o755);
+      const env = {
+        ...process.env,
+        PATH: `${systemBin}:${process.env["PATH"] ?? ""}`,
+      };
+      const initialized = await runCli(
+        root,
+        ["--json", "init", "--check-pack", "java-core"],
+        env,
+      );
+      expect(initialized.exitCode, initialized.stderr).toBe(0);
+      await execa("git", ["add", "--all"], { cwd: root, shell: false });
+      await execa(
+        "git",
+        ["commit", "--quiet", "--message", "trust nested Java Pack"],
+        { cwd: root, shell: false },
+      );
+      await writeFile(
+        join(root, nestedJava),
+        "package example;\npublic final class App { private int value = 1; }\n",
+        "utf8",
+      );
+
+      const detected = await runCli(root, ["--json", "checks", "detect"], env);
+      expect(detected.exitCode, detected.stderr).toBe(0);
+      const detectedDocument: unknown = JSON.parse(detected.stdout);
+      const detection = z
+        .object({
+          summary: z.object({
+            configured: z.number(),
+            applicable: z.number(),
+            runnable: z.number(),
+            unavailable: z.number(),
+          }),
+          checks: z.array(
+            z.object({
+              checkId: z.string(),
+              inapplicabilityReasons: z.array(InapplicabilityReasonSchema),
+            }),
+          ),
+        })
+        .parse(detectedDocument);
+      expect(detection.summary).toEqual({
+        configured: 10,
+        applicable: 0,
+        runnable: 0,
+        unavailable: 10,
+      });
+      const javaTestReasons = detection.checks.find(
+        (check) => check.checkId === "java-test",
+      )?.inapplicabilityReasons;
+      expect(javaTestReasons).toContainEqual({
+        code: "CHANGED_PATHS_NOT_MATCHED",
+        globs: ["src/**/*.java"],
+      });
+      expect(javaTestReasons).toContainEqual({
+        code: "REQUIRED_FILES_MISSING",
+        paths: ["mvnw"],
+      });
+      const humanDetection = await runCli(root, ["checks", "detect"], env);
+      expect(humanDetection.exitCode, humanDetection.stderr).toBe(0);
+      expect(humanDetection.stdout).toContain(
+        "java-test: changed paths do not match src/**/*.java",
+      );
+      expect(humanDetection.stdout).toContain(
+        "java-test: required files missing: mvnw",
+      );
+      expect(humanDetection.stdout).toContain(
+        "java-test: executable for command java-test not found",
+      );
+
+      const run = await runCli(root, ["--json", "checks", "run"], env);
+      expect(run.exitCode, run.stderr).toBe(0);
+      const outputDocument: unknown = JSON.parse(run.stdout);
+      const output = ReviewReferenceSchema.extend({
+        gate: z.object({ status: z.literal("NOT_RUN") }),
+        counts: MechanicalCountsSchema,
+      }).parse(outputDocument);
+      expect(output.counts).toEqual({
+        configured: 10,
+        applicable: 0,
+        runnable: 0,
+        executed: 0,
+        skipped: 10,
+        unavailable: 10,
+      });
+      const store = new FileReviewStore(root);
+      const bundle = ReviewBundleV1_1Schema.parse(
+        await store.getBundle(output.reviewId),
+      );
+      expect(bundle.mechanicalChecks.results).toHaveLength(10);
+      expect(
+        bundle.mechanicalChecks.results.every(
+          (result) =>
+            result.status === "SKIPPED" && result.evidenceIds.length === 0,
+        ),
+      ).toBe(true);
+      expect(bundle.mechanicalChecks.warnings).toContainEqual({
+        code: "NO_EXECUTED_MECHANICAL_CHECKS",
+        message:
+          "Mechanical Checks were enabled, but no check executed; inspect applicability and command availability.",
+        details: {
+          configured: "10",
+          applicable: "0",
+          runnable: "0",
+          executed: "0",
+          skipped: "10",
+          unavailable: "10",
+        },
+      });
+      const report = await readFile(
+        join(root, ".agent-review", "reviews", output.reviewId, "report.md"),
+        "utf8",
+      );
+      expect(report).toContain("- Configured checks: 10");
+      expect(report).toContain("- Applicable checks: 0");
+      expect(report).toContain("- Runnable checks: 0");
+      expect(report).toContain("- Executed checks: 0");
+      expect(report).toContain("- Skipped checks: 10");
+      expect(report).toContain("- Unavailable checks: 10");
+      await expect(readFile(systemMavenMarker, "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
+      });
     },
   );
 
