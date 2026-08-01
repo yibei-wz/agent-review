@@ -2,7 +2,7 @@
 
 English · [中文](CONTRIBUTING.md)
 
-Thank you for your interest in Agent Review. This repository primarily accepts issue reports and technical discussion. Unsolicited code contributions are not currently accepted. Opening an Issue or Pull Request does not grant permission to copy, modify, distribute, sublicense, or commercially use the project.
+Thank you for your interest in Agent Review. This repository primarily accepts issue reports and technical discussion. Unsolicited code contributions are not currently accepted. The code is available under the [Apache License 2.0](LICENSE); the rights granted by that license are separate from whether the maintainer accepts a proposed upstream contribution.
 
 Before proposing a code change, use an Issue to agree with the maintainer on scope and authorization. The development requirements below apply only to changes arranged in advance.
 

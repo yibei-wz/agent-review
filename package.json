@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Local-first, auditable code review system for coding agents.",
   "private": false,
+  "license": "Apache-2.0",
   "type": "module",
   "bin": {
     "agent-review": "./dist/cli/program.js"
@@ -25,6 +26,7 @@
     "schemas",
     "README.md",
     "README_EN.md",
+    "LICENSE",
     "CHANGELOG.md",
     "CODE_OF_CONDUCT.md",
     "CODE_OF_CONDUCT_EN.md",

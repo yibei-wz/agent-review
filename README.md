@@ -6,7 +6,7 @@
 
 Agent Review 是一个独立于宿主模型的本地审查执行内核。它冻结 Git 变更，生成不可变 `ReviewBundle`（审查包），为四类独立 Reviewer 投影不同上下文，校验结构化 `Finding`（审查发现），运行允许列表内的确定性 `Evidence`（证据），并保存可追踪的 JSON 与 Markdown 报告。
 
-当前版本：`0.1.0`。核心流程与可选 Mechanical Check Packs 已实现并有自动化测试。本仓库是个人公开项目，用于作品展示、技术交流和招聘评估，不提供开源授权。
+当前版本：`0.1.0`。核心流程与可选 Mechanical Check Packs 已实现并有自动化测试。本仓库是个人公开项目，用于作品展示、技术交流和招聘评估，并采用 Apache License 2.0 开源许可证。
 
 ## 它解决什么问题
 
@@ -258,15 +258,11 @@ pnpm verify
 
 CI 使用 Node 24、pnpm 10.34.5、锁文件安装、只读 `contents` 权限，不读取 Secret、不发布包、不上传 Artifact。贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## 使用与授权说明
+## 许可证
 
-本仓库当前主要用于个人作品展示、技术交流和招聘评估。
+Copyright © 2026 yibei-wz.
 
-Copyright © 2026 yibei-wz. All rights reserved.
-
-本仓库当前未采用开源许可证，因此不属于开源软件。
-除 GitHub 服务条款允许的查看和 Fork 外，未经作者书面许可，
-不得复制、修改、分发、再许可或将本项目用于商业用途。
+本项目采用 [Apache License 2.0](LICENSE)。你可以在遵守许可证条款的前提下使用、修改和分发本项目，包括商业用途。许可证包含明确的专利授权，不授予商标权，也不提供任何担保。
 
 ## 文档
 
@@ -275,6 +271,7 @@ Copyright © 2026 yibei-wz. All rights reserved.
 - [架构](docs/architecture.zh-CN.md)
 - [协议与 JSON Schema](docs/protocol.md)
 - [安全模型](docs/security.zh-CN.md)
+- [Apache License 2.0](LICENSE)
 - [Mechanical Check Packs](docs/mechanical-check-packs.md)
 - [代码智能 Provider 契约](docs/provider-contract.md)
 - [Codex 集成](integrations/codex/README.md)

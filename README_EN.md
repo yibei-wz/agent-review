@@ -6,7 +6,7 @@ English · [中文](README.md)
 
 Agent Review is a host-model-independent review execution kernel. It freezes Git changes into an immutable `ReviewBundle`, projects role-specific contexts for four independent reviewers, validates structured `Finding` objects, runs allowlisted deterministic `Evidence`, and stores traceable JSON and Markdown reports.
 
-Current version: `0.1.0`. The core workflow and optional Mechanical Check Packs are implemented and covered by automated tests. This is a public portfolio project for presentation, technical discussion, and recruitment evaluation; it does not grant an open-source license.
+Current version: `0.1.0`. The core workflow and optional Mechanical Check Packs are implemented and covered by automated tests. This is a public portfolio project for presentation, technical discussion, and recruitment evaluation, released under the Apache License 2.0.
 
 ## The problem
 
@@ -193,19 +193,11 @@ pnpm verify
 
 CI uses Node 24, pnpm 10.34.5, a frozen lockfile, read-only `contents` permission, no repository secrets, no publishing, and no artifact upload. See [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md).
 
-## Usage and licensing
+## License
 
-This repository is currently published for portfolio presentation,
-technical discussion, and recruitment evaluation.
+Copyright © 2026 yibei-wz.
 
-Copyright © 2026 yibei-wz. All rights reserved.
-
-This repository currently has no open-source license
-and is not offered as open-source software.
-
-Except for viewing and forking as permitted by GitHub's Terms of Service,
-no permission is granted to copy, modify, distribute, sublicense,
-or use this project commercially without prior written permission.
+This project is licensed under the [Apache License 2.0](LICENSE). You may use, modify, and distribute it, including for commercial purposes, subject to the license terms. The license includes an explicit patent grant, grants no trademark rights, and provides the software without warranties.
 
 ## Documentation
 
@@ -214,6 +206,7 @@ or use this project commercially without prior written permission.
 - [Architecture](docs/architecture.md)
 - [Protocol and JSON Schemas](docs/protocol.md)
 - [Security model](docs/security.md)
+- [Apache License 2.0](LICENSE)
 - [Mechanical Check Packs](docs/mechanical-check-packs.md)
 - [Provider contract](docs/provider-contract.md)
 - [Codex integration](integrations/codex/README.md)
