@@ -15,6 +15,8 @@ This file records externally observable changes with Chinese and English summari
 
 ### Documentation / 文档
 
+- 项目采用 Apache License 2.0，并同步 npm 包元数据与中英文授权说明。
+- Adopt the Apache License 2.0 and align the npm package metadata and bilingual licensing guidance.
 - 补齐核心用户路径、社区文件和 GitHub 模板的中英文入口，并为技术参考增加另一语言摘要。
 - Add Chinese and English entry points for core user journeys, community files, and GitHub templates, plus second-language summaries for technical references.
 - 更新安全报告说明，使其反映已启用的 GitHub Private vulnerability reporting。

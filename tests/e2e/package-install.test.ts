@@ -47,6 +47,9 @@ const SetupResultSchema = z.object({
   applied: z.literal(true),
   selectedPacks: z.array(z.string()),
 });
+const InstalledPackageMetadataSchema = z.object({
+  license: z.literal("Apache-2.0"),
+});
 
 function includePackageSource(source: string): boolean {
   const repositoryPath = relative(REPOSITORY_ROOT, source);
@@ -169,6 +172,7 @@ describe("packed agent-review package", () => {
         expect.arrayContaining([
           "package/.agents/skills/review-current-changes/SKILL.md",
           "package/.codex/agents/product-correctness-reviewer.toml",
+          "package/LICENSE",
           "package/README.md",
           "package/docs/mechanical-check-packs.md",
           "package/docs/protocol.md",
@@ -196,11 +200,23 @@ describe("packed agent-review package", () => {
       await expect(access(installSentinel)).rejects.toMatchObject({
         code: "ENOENT",
       });
+      const installedPackageRoot = join(
+        consumer,
+        "node_modules",
+        "agent-review",
+      );
+      const installedPackageMetadataDocument: unknown = JSON.parse(
+        await readFile(join(installedPackageRoot, "package.json"), "utf8"),
+      );
       expect(
-        await readFile(
-          join(consumer, "node_modules", "agent-review", "README.md"),
-          "utf8",
-        ),
+        InstalledPackageMetadataSchema.parse(installedPackageMetadataDocument)
+          .license,
+      ).toBe("Apache-2.0");
+      expect(
+        await readFile(join(installedPackageRoot, "LICENSE"), "utf8"),
+      ).toContain("Apache License\n                           Version 2.0");
+      expect(
+        await readFile(join(installedPackageRoot, "README.md"), "utf8"),
       ).toContain("Agent Review");
 
       const executable = join(consumer, "node_modules", ".bin", "agent-review");
