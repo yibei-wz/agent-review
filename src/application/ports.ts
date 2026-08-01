@@ -132,6 +132,35 @@ export interface CheckConfigurationWriter {
   ): Promise<CheckConfigurationWriteResult>;
 }
 
+export interface CheckConfigurationBatchWriteInput {
+  readonly repositoryRoot: string;
+  readonly packIds: readonly string[];
+  readonly commands: readonly EvidenceCommandDefinition[];
+}
+
+export interface CheckConfigurationBatchWriter {
+  planAll(
+    input: CheckConfigurationBatchWriteInput,
+  ): Promise<CheckConfigurationWriteResult>;
+  writeAll(
+    input: CheckConfigurationBatchWriteInput,
+  ): Promise<CheckConfigurationWriteResult>;
+}
+
+export interface CodexSetupFileResult {
+  readonly path: string;
+  readonly status: "created" | "preserved" | "updated";
+}
+
+export interface CodexSetupInstallationResult {
+  readonly files: readonly CodexSetupFileResult[];
+}
+
+export interface CodexSetupInstaller {
+  plan(repositoryRoot: string): Promise<CodexSetupInstallationResult>;
+  install(repositoryRoot: string): Promise<CodexSetupInstallationResult>;
+}
+
 export type MechanicalDetectionFactSource =
   | "TRUSTED_EXECUTION_CONFIG"
   | "CANDIDATE_APPLICABILITY"

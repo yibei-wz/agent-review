@@ -19,6 +19,7 @@ import { createInitCommand } from "./commands/init.js";
 import { createMcpCommand } from "./commands/mcp.js";
 import { createPrepareCommand } from "./commands/prepare.js";
 import { createReportCommand } from "./commands/report.js";
+import { createSetupCommand } from "./commands/setup.js";
 import { createSubmitCommand } from "./commands/submit.js";
 import { CliOutput, type CliCommandContext } from "./output.js";
 
@@ -106,6 +107,7 @@ export function createProgram(
   };
 
   const commands = [
+    createSetupCommand(context),
     createInitCommand(context),
     createChecksCommand(context),
     createPrepareCommand(context),

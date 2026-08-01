@@ -38,12 +38,31 @@ pnpm exec agent-review --help
 
 ## 2. 初始化目标仓库
 
-以下示例假设 CLI 源码位于 `/path/to/agent-review`，待审查 Git 仓库位于 `/path/to/target`：
+以下示例假设已构建或安装的 `agent-review` 命令位于 Codex 可见的 `PATH`，待审查 Git 仓库位于 `/path/to/target`：
 
 ```bash
-AGENT_REVIEW="node /path/to/agent-review/dist/cli/program.js"
+AGENT_REVIEW="agent-review"
 TARGET_REPOSITORY="/path/to/target"
 
+$AGENT_REVIEW --repository "$TARGET_REPOSITORY" setup
+```
+
+`setup` 先只读检测仓库并展示计划，经一次确认后完成：
+
+- `.agent-review/config.yaml`、`policies.yaml` 和 `checks.yaml`；
+- 按语言自动选择的 generic、TypeScript 或 Java Mechanical Pack；
+- `.agents/skills/review-current-changes/SKILL.md`；
+- 四个 `.codex/agents/product-*-reviewer.toml`；
+- `.codex/config.toml` 中的 Agent Review MCP 注册；
+- 一次 `doctor` 检查。
+
+生成的 MCP 注册使用 `agent-review` 命令，因此开始前应确保已构建或安装的 CLI 位于 Codex 进程可见的 `PATH`。当前 npm registry 尚未发布正式包；源码或本地 tarball 验证不代表线上 npm 安装已经可用。
+
+它不会运行目标仓库的 package script、构建或测试，也不会自动提交。已有的非 Agent Review Codex 配置会原样保留；冲突的受管文件会在任何写入前阻断。自动化环境可使用 `setup --yes`，但仍须人工审查并提交生成的 Mechanical 配置，之后的可信基线 Review 才会执行对应 Preflight。
+
+如果只需要底层 CLI 配置、不接入 Codex，可改用：
+
+```bash
 $AGENT_REVIEW --repository "$TARGET_REPOSITORY" init
 $AGENT_REVIEW --repository "$TARGET_REPOSITORY" doctor --json
 ```
@@ -161,7 +180,7 @@ $AGENT_REVIEW --repository "$TARGET_REPOSITORY" prepare --scope commit --commit 
 
 ## 9. Codex MCP
 
-构建或安装 CLI 后，在目标仓库 `.codex/config.toml` 中注册：
+推荐使用第 2 节的 `setup` 自动安装 MCP、Skill 和 Reviewer。若需要手工接入，构建或安装 CLI 后，在目标仓库 `.codex/config.toml` 中注册：
 
 ```toml
 [mcp_servers.agent_review]

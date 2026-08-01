@@ -4,7 +4,17 @@ English · [中文](README.zh-CN.md)
 
 This directory documents how Codex consumes Agent Review as a product.
 
-After `pnpm build`:
+After building or installing the CLI, initialize a target repository with one command:
+
+```bash
+agent-review --repository /path/to/target setup
+```
+
+The command performs read-only language detection, shows one confirmation, installs the MCP registration, Skill, four Product Reviewers, base configuration, and pending Mechanical Packs, then runs `doctor`. It never runs target-repository code or commits the generated files. Use `--yes` only for deliberate non-interactive setup, and review and commit the Mechanical configuration before treating it as a trusted baseline.
+
+The generated MCP registration invokes `agent-review`, so that executable must already be on the `PATH` visible to Codex. A source checkout or local tarball test does not imply that a registry package has been published.
+
+The installed workflow then operates as follows:
 
 1. Use the active `mcp_servers.agent_review` registration in `.codex/config.toml`.
 2. Invoke `.agents/skills/review-current-changes/SKILL.md` from the coordinator.
