@@ -13,6 +13,11 @@ This file records externally observable changes with Chinese and English summari
 - 初始化不会运行目标仓库代码或自动提交；Mechanical 配置在人工审查并提交前保持待信任状态。
 - Setup does not execute target-repository code or commit files; Mechanical configuration remains pending until a human reviews and commits it.
 
+### Packaging / 打包
+
+- 为计划中的首次 npm 发布准备 scoped 包名 `@yibei-wz/agent-review` 和公开访问元数据；本次变更不执行发布。
+- Prepare the scoped package name `@yibei-wz/agent-review` and public-access metadata for a future first npm release; this change does not publish the package.
+
 ### Documentation / 文档
 
 - 项目采用 Apache License 2.0，并同步 npm 包元数据与中英文授权说明。

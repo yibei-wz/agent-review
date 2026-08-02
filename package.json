@@ -1,8 +1,11 @@
 {
-  "name": "agent-review",
+  "name": "@yibei-wz/agent-review",
   "version": "0.1.0",
   "description": "Local-first, auditable code review system for coding agents.",
   "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "Apache-2.0",
   "type": "module",
   "bin": {

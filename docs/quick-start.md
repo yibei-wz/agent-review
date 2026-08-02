@@ -2,7 +2,7 @@
 
 [English](quick-start.en.md) · 中文
 
-本页从干净源码检出开始，完成一次不依赖 CRG 的最小 Review。Agent Review 当前没有发布到 npm；不要把下面的本地 tarball 步骤理解为已经发布。
+本页从干净源码检出开始，完成一次不依赖 CRG 的最小 Review。计划使用的 npm 包名是 `@yibei-wz/agent-review`，但当前尚未发布；不要把下面的本地 tarball 步骤理解为已经发布。
 
 ## 1. 环境
 
@@ -56,7 +56,7 @@ $AGENT_REVIEW --repository "$TARGET_REPOSITORY" setup
 - `.codex/config.toml` 中的 Agent Review MCP 注册；
 - 一次 `doctor` 检查。
 
-生成的 MCP 注册使用 `agent-review` 命令，因此开始前应确保已构建或安装的 CLI 位于 Codex 进程可见的 `PATH`。当前 npm registry 尚未发布正式包；源码或本地 tarball 验证不代表线上 npm 安装已经可用。
+生成的 MCP 注册使用 `agent-review` 命令，因此开始前应确保已构建或安装的 CLI 位于 Codex 进程可见的 `PATH`。`@yibei-wz/agent-review` 当前尚未发布；源码或本地 tarball 验证不代表线上 npm 安装已经可用。
 
 它不会运行目标仓库的 package script、构建或测试，也不会自动提交。已有的非 Agent Review Codex 配置会原样保留；冲突的受管文件会在任何写入前阻断。自动化环境可使用 `setup --yes`，但仍须人工审查并提交生成的 Mechanical 配置，之后的可信基线 Review 才会执行对应 Preflight。
 

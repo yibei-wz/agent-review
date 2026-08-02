@@ -2,7 +2,7 @@
 
 English · [中文](quick-start.md)
 
-This guide starts from a clean source checkout and completes a minimal Review without CRG. Agent Review is not published to npm; the local tarball flow below is not evidence of an npm release.
+This guide starts from a clean source checkout and completes a minimal Review without CRG. The planned npm package name is `@yibei-wz/agent-review`, but it has not been published; the local tarball flow below is not evidence of an npm release.
 
 ## 1. Requirements
 
@@ -56,7 +56,7 @@ $AGENT_REVIEW --repository "$TARGET_REPOSITORY" setup
 - the Agent Review MCP registration in `.codex/config.toml`;
 - one final `doctor` check.
 
-The generated MCP registration invokes `agent-review`, so the built or installed CLI must be on the `PATH` visible to the Codex process before setup begins. No official npm registry package has been published yet; source and local-tarball validation do not make online npm installation available.
+The generated MCP registration invokes `agent-review`, so the built or installed CLI must be on the `PATH` visible to the Codex process before setup begins. `@yibei-wz/agent-review` has not been published yet; source and local-tarball validation do not make online npm installation available.
 
 The command does not run target-repository package scripts, builds, or tests, and it does not commit files. Existing Codex configuration not managed by Agent Review is preserved. Conflicts in managed files stop the operation before any write. Automation may use `setup --yes`, but a human must still review and commit the generated Mechanical configuration before a later trusted-baseline Review can execute its Preflight.
 

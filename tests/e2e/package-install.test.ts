@@ -48,7 +48,11 @@ const SetupResultSchema = z.object({
   selectedPacks: z.array(z.string()),
 });
 const InstalledPackageMetadataSchema = z.object({
+  name: z.literal("@yibei-wz/agent-review"),
   license: z.literal("Apache-2.0"),
+  publishConfig: z.object({
+    access: z.literal("public"),
+  }),
 });
 
 function includePackageSource(source: string): boolean {
@@ -203,15 +207,19 @@ describe("packed agent-review package", () => {
       const installedPackageRoot = join(
         consumer,
         "node_modules",
+        "@yibei-wz",
         "agent-review",
       );
       const installedPackageMetadataDocument: unknown = JSON.parse(
         await readFile(join(installedPackageRoot, "package.json"), "utf8"),
       );
       expect(
-        InstalledPackageMetadataSchema.parse(installedPackageMetadataDocument)
-          .license,
-      ).toBe("Apache-2.0");
+        InstalledPackageMetadataSchema.parse(installedPackageMetadataDocument),
+      ).toEqual({
+        name: "@yibei-wz/agent-review",
+        license: "Apache-2.0",
+        publishConfig: { access: "public" },
+      });
       expect(
         await readFile(join(installedPackageRoot, "LICENSE"), "utf8"),
       ).toContain("Apache License\n                           Version 2.0");
