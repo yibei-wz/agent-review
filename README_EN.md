@@ -4,6 +4,8 @@
 
 English · [中文](README.md)
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
 Agent Review is a host-model-independent review execution kernel. It freezes Git changes into an immutable `ReviewBundle`, projects role-specific contexts for four independent reviewers, validates structured `Finding` objects, runs allowlisted deterministic `Evidence`, and stores traceable JSON and Markdown reports.
 
 Current version: `0.1.0`. The core workflow and optional Mechanical Check Packs are implemented and covered by automated tests. This is a public portfolio project for presentation, technical discussion, and recruitment evaluation, released under the Apache License 2.0.

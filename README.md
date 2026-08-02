@@ -4,6 +4,8 @@
 
 [English](README_EN.md) · 中文
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
 Agent Review 是一个独立于宿主模型的本地审查执行内核。它冻结 Git 变更，生成不可变 `ReviewBundle`（审查包），为四类独立 Reviewer 投影不同上下文，校验结构化 `Finding`（审查发现），运行允许列表内的确定性 `Evidence`（证据），并保存可追踪的 JSON 与 Markdown 报告。
 
 当前版本：`0.1.0`。核心流程与可选 Mechanical Check Packs 已实现并有自动化测试。本仓库是个人公开项目，用于作品展示、技术交流和招聘评估，并采用 Apache License 2.0 开源许可证。
