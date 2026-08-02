@@ -12,7 +12,7 @@ agent-review --repository /path/to/target setup
 
 该命令先只读检测语言并展示一次确认，然后安装 MCP 注册、Skill、四个产品 Reviewer、基础配置和待信任的 Mechanical Packs，最后运行 `doctor`。它不会运行目标仓库代码，也不会提交生成文件。`--yes` 仅用于明确的非交互初始化；Mechanical 配置仍须人工审查并提交，才能成为可信基线。
 
-生成的 MCP 注册会调用 `agent-review`，因此该命令必须已经位于 Codex 可见的 `PATH`。源码检出或本地 tarball 验证不代表 npm registry 已经发布正式包。
+生成的 MCP 注册会调用 `agent-review`，因此该命令必须已经位于 Codex 可见的 `PATH`。计划使用的 npm 包名是 `@yibei-wz/agent-review`，但当前尚未发布；源码检出或本地 tarball 验证不代表 npm registry 已经发布正式包。
 
 安装后的工作流如下：
 

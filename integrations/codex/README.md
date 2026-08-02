@@ -12,7 +12,7 @@ agent-review --repository /path/to/target setup
 
 The command performs read-only language detection, shows one confirmation, installs the MCP registration, Skill, four Product Reviewers, base configuration, and pending Mechanical Packs, then runs `doctor`. It never runs target-repository code or commits the generated files. Use `--yes` only for deliberate non-interactive setup, and review and commit the Mechanical configuration before treating it as a trusted baseline.
 
-The generated MCP registration invokes `agent-review`, so that executable must already be on the `PATH` visible to Codex. A source checkout or local tarball test does not imply that a registry package has been published.
+The generated MCP registration invokes `agent-review`, so that executable must already be on the `PATH` visible to Codex. The planned npm package name is `@yibei-wz/agent-review`, but it has not been published. A source checkout or local tarball test is not evidence of a registry release.
 
 The installed workflow then operates as follows:
 

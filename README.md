@@ -168,7 +168,7 @@ agent-review --repository /path/to/target prepare \
   --acceptance-criterion "写出一条可验证的验收标准"
 ```
 
-`setup` 用一次确认完成基础配置、Codex MCP、Review Skill、四个只读 Reviewer，以及按仓库语言自动选择的 Mechanical Check Packs。它不会运行目标仓库代码，也不会提交文件；Mechanical 配置在人工审查并提交前保持 `PENDING_TRUSTED_BASELINE`。自动化环境可显式传入 `--yes`。执行前须先让已构建或安装的 `agent-review` 命令位于 Codex 可见的 `PATH`；当前 npm registry 尚无正式发布包。
+`setup` 用一次确认完成基础配置、Codex MCP、Review Skill、四个只读 Reviewer，以及按仓库语言自动选择的 Mechanical Check Packs。它不会运行目标仓库代码，也不会提交文件；Mechanical 配置在人工审查并提交前保持 `PENDING_TRUSTED_BASELINE`。自动化环境可显式传入 `--yes`。执行前须先让已构建或安装的 `agent-review` 命令位于 Codex 可见的 `PATH`；计划使用的 npm 包名是 `@yibei-wz/agent-review`，但当前尚未发布。
 
 `prepare` 返回 `reviewId` 和 `snapshotHash`。继续读取四类上下文、提交 Finding、可选执行 Evidence，再 finalization。可复制的完整流程、安装 tarball 和 Codex MCP 配置见 [快速开始](docs/quick-start.md)。
 
