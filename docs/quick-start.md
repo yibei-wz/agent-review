@@ -2,18 +2,30 @@
 
 [English](quick-start.en.md) · 中文
 
-本页从干净源码检出开始，完成一次不依赖 CRG 的最小 Review。计划使用的 npm 包名是 `@yibei-wz/agent-review`，但当前尚未发布；不要把下面的本地 tarball 步骤理解为已经发布。
+本页从公开 npm 包安装开始，完成一次不依赖 CRG 的最小 Review。源码构建和本地 tarball 流程保留给项目开发与打包验证。
 
-## 1. 环境
+## 1. 安装
 
 - Node.js 24–26
-- pnpm 10.34.5
+- npm
 - Git
 
 ```bash
 node --version
-pnpm --version
+npm --version
 git --version
+npm install --global @yibei-wz/agent-review@latest
+agent-review --version
+```
+
+全局安装让 `agent-review` 可以被目标仓库和 Codex MCP 配置直接调用。后续升级时重新运行同一条 npm 安装命令。
+
+### 从源码开发或验证本地 tarball
+
+以下流程额外要求 pnpm 10.34.5：
+
+```bash
+pnpm --version
 pnpm install --frozen-lockfile
 pnpm build
 ```
@@ -56,7 +68,7 @@ $AGENT_REVIEW --repository "$TARGET_REPOSITORY" setup
 - `.codex/config.toml` 中的 Agent Review MCP 注册；
 - 一次 `doctor` 检查。
 
-生成的 MCP 注册使用 `agent-review` 命令，因此开始前应确保已构建或安装的 CLI 位于 Codex 进程可见的 `PATH`。`@yibei-wz/agent-review` 当前尚未发布；源码或本地 tarball 验证不代表线上 npm 安装已经可用。
+生成的 MCP 注册使用 `agent-review` 命令。启动或重启 Codex 前，请在同一环境确认 `agent-review --version` 可用，并确保 npm 全局可执行目录位于 Codex 进程可见的 `PATH`。
 
 它不会运行目标仓库的 package script、构建或测试，也不会自动提交。已有的非 Agent Review Codex 配置会原样保留；冲突的受管文件会在任何写入前阻断。自动化环境可使用 `setup --yes`，但仍须人工审查并提交生成的 Mechanical 配置，之后的可信基线 Review 才会执行对应 Preflight。
 
