@@ -2,18 +2,30 @@
 
 English · [中文](quick-start.md)
 
-This guide starts from a clean source checkout and completes a minimal Review without CRG. The planned npm package name is `@yibei-wz/agent-review`, but it has not been published; the local tarball flow below is not evidence of an npm release.
+This guide starts with the public npm package and completes a minimal Review without CRG. Source builds and the local-tarball flow remain available for project development and package validation.
 
-## 1. Requirements
+## 1. Installation
 
 - Node.js 24–26
-- pnpm 10.34.5
+- npm
 - Git
 
 ```bash
 node --version
-pnpm --version
+npm --version
 git --version
+npm install --global @yibei-wz/agent-review@latest
+agent-review --version
+```
+
+The global installation makes `agent-review` directly available to target repositories and the Codex MCP configuration. Re-run the same npm install command to upgrade later.
+
+### Source development or local-tarball validation
+
+The following workflow additionally requires pnpm 10.34.5:
+
+```bash
+pnpm --version
 pnpm install --frozen-lockfile
 pnpm build
 ```
@@ -56,7 +68,7 @@ $AGENT_REVIEW --repository "$TARGET_REPOSITORY" setup
 - the Agent Review MCP registration in `.codex/config.toml`;
 - one final `doctor` check.
 
-The generated MCP registration invokes `agent-review`, so the built or installed CLI must be on the `PATH` visible to the Codex process before setup begins. `@yibei-wz/agent-review` has not been published yet; source and local-tarball validation do not make online npm installation available.
+The generated MCP registration invokes `agent-review`. Before starting or restarting Codex, confirm that `agent-review --version` works in the same environment and that npm's global executable directory is on the `PATH` visible to the Codex process.
 
 The command does not run target-repository package scripts, builds, or tests, and it does not commit files. Existing Codex configuration not managed by Agent Review is preserved. Conflicts in managed files stop the operation before any write. Automation may use `setup --yes`, but a human must still review and commit the generated Mechanical configuration before a later trusted-baseline Review can execute its Preflight.
 

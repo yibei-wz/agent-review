@@ -143,11 +143,11 @@ Evidence may support a Finding, but running a check does not automatically mark 
 
 ## Quick start
 
-Requirements: Node.js 24–26, pnpm 10.34.5, and Git. CRG is optional.
+Requirements: Node.js 24–26 and Git. CRG is optional; pnpm 10.34.5 is needed only for source development.
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm build
+npm install --global @yibei-wz/agent-review@latest
+agent-review --version
 agent-review --repository /path/to/target setup
 agent-review --repository /path/to/target prepare \
   --scope working-tree \
@@ -156,7 +156,7 @@ agent-review --repository /path/to/target prepare \
   --acceptance-criterion "State one falsifiable acceptance criterion"
 ```
 
-One confirmation lets `setup` create the base configuration, Codex MCP registration, Review Skill, four read-only reviewers, and language-detected Mechanical Check Packs. It does not execute target-repository code or commit files. Mechanical configuration remains `PENDING_TRUSTED_BASELINE` until a human reviews and commits it. Automation may pass `--yes` explicitly. The built or installed `agent-review` executable must already be on the `PATH` visible to Codex. The planned npm package name is `@yibei-wz/agent-review`, but it has not been published yet.
+One confirmation lets `setup` create the base configuration, Codex MCP registration, Review Skill, four read-only reviewers, and language-detected Mechanical Check Packs. It does not execute target-repository code or commit files. Mechanical configuration remains `PENDING_TRUSTED_BASELINE` until a human reviews and commits it. Automation may pass `--yes` explicitly. The public npm package installs the `agent-review` command. Before starting or restarting Codex, confirm that `agent-review --version` works in the same environment and that npm's global executable directory is on the `PATH` visible to Codex. Re-run the npm install command above to upgrade later.
 
 The result contains `reviewId` and `snapshotHash`. Continue with the four contexts, submit Findings, optionally run Evidence, and finalize. The [Quick start](docs/quick-start.en.md) includes the full CLI flow, tarball installation, and Codex MCP configuration.
 
